@@ -9,7 +9,7 @@ export function registerFolderCommands(program: Command, client: OmniFocusClient
 
   folder.command("add")
     .description("Create a new folder.")
-    .alias("folder create")
+    .alias("create")
     .argument("<name>", "Folder name")
     .option("-p, --parent <string>", "Parent folder ID")
     .action(async (...args) => {
@@ -42,7 +42,7 @@ export function registerFolderCommands(program: Command, client: OmniFocusClient
 
   folder.command("modify")
     .description("Modify an existing folder.")
-    .alias("folder mod")
+    .alias("mod")
     .argument("<id>", "Folder ID")
     .option("--name <string>", "Rename folder")
     .option("--hidden", "Hide (drop) folder")

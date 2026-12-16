@@ -94,8 +94,8 @@ List all active projects.
 
 - `--folder`, `-f` (string): Filter by folder name or ID
 - `--limit`, `-l` (number): Maximum results
-- `--all`, `-a` (boolean): Include completed/dropped/on-hold
 - `--on-hold` (boolean): Include on-hold projects
+- `--all`, `-a` (boolean): Include completed/dropped/on-hold
 - `--brief` (boolean): Brief output
 - `--full` (boolean): Full output
 

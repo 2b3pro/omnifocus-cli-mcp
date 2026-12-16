@@ -5,11 +5,11 @@ import { formatOutput } from "../output.js";
 import { parseCliDate, parseCsv } from "../dates-cli.js";
 
 export function registerProjectCommands(program: Command, client: OmniFocusClient) {
-  const project = program.command("project").description("project commands");
+  const project = program.command("project").alias("proj").description("project commands");
 
   project.command("modify")
     .description("Modify project properties.")
-    .alias("proj mod")
+    .alias("mod")
     .argument("<id>", "Project ID")
     .option("--name <string>", "Rename project")
     .option("-n, --note <string>", "Set project note")
@@ -70,7 +70,7 @@ export function registerProjectCommands(program: Command, client: OmniFocusClien
 
   project.command("complete")
     .description("Mark project as complete.")
-    .alias("proj done")
+    .alias("done")
     .argument("<id>", "Project ID")
     .action(async (...args) => {
       const options = args[args.length - 2];

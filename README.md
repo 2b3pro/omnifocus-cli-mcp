@@ -61,7 +61,7 @@ of --help
 - **Tasks by Tag:** `of tag tasks NOVA` — or multiple in one call: `of tag tasks "NOVA,HITL"` (union by default; `--match all` for intersection, `--full` to include each task's tags)
 - **Notifications:** `of notify add <taskId> --at "2026-10-05 09:00"` or `--before-due 1h30m`; `of notify list <taskId>`; `of notify modify <taskId> <notificationId> --before-due 2d`; `of notify remove <taskId> <notificationId>`
 - **Search:** `of search "report"` — or filter: `of search --tag waiting --project "Q3 Launch" --flagged`
-- **Projects:** `of list projects`
+- **Projects:** `of list projects` (active only by default; `--on-hold` adds on-hold, `--all` includes everything; `-f <folder>` filters by folder name or ID)
 - **Flagged:** `of list flagged` (active only by default; pass `--all` to include completed/dropped)
 - **Today:** `of list today`
 - **Sync:** `of sync` — pushes local changes to OmniSync and pulls from your other devices

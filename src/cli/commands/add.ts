@@ -60,7 +60,7 @@ export function registerAddCommands(program: Command, client: OmniFocusClient) {
 
   add.command("batch")
     .description("Create projects and tasks from an indented outline via stdin.")
-    .alias("add b")
+    .alias("b")
     .option("-f, --folder <string>", "Add to specific folder")
     .option("--sequential", "Make all projects sequential")
     .action(async (...args) => {
@@ -104,7 +104,7 @@ export function registerAddCommands(program: Command, client: OmniFocusClient) {
 
   add.command("project")
     .description("Create a new project.")
-    .alias("add p")
+    .alias("p")
     .argument("<name>", "Project name")
     .option("-f, --folder <string>", "Add to specific folder (name or ID)")
     .option("-n, --note <string>", "Project note")

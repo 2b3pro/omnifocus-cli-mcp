@@ -77,8 +77,24 @@ export function register${capitalize(group)}Commands(program: Command, client: O
 `;
 
   const isGroup = commands.some(c => c.name.includes(" "));
+  // Metadata writes aliases the way they are typed ("ls p", "tag rm"), but a
+  // Commander alias is a single word, so a spaced alias registered verbatim
+  // could never match. Within a group, the second word aliases the subcommand
+  // and a first word that differs from the group ("ls" for list, "proj" for
+  // project) aliases the group itself.
+  const groupAliases = new Set<string>();
+  const aliasesByCmd = new Map<CommandMeta, string[]>();
+  for (const cmd of commands) {
+    aliasesByCmd.set(cmd, (cmd.aliases ?? []).map(a => {
+      if (!isGroup || !a.includes(" ")) return a;
+      const [head, sub] = a.split(" ");
+      if (head !== group) groupAliases.add(head);
+      return sub;
+    }));
+  }
   if (isGroup) {
-    content += `  const ${group} = program.command("${group}").description("${group} commands");\n`;
+    const groupAliasCalls = [...groupAliases].map(a => `.alias("${a}")`).join("");
+    content += `  const ${group} = program.command("${group}")${groupAliasCalls}.description("${group} commands");\n`;
   }
 
   for (const cmd of commands) {
@@ -90,19 +106,16 @@ export function register${capitalize(group)}Commands(program: Command, client: O
     const effectiveParent = (isGroup && cmdName === group) ? group : parent;
     const effectiveCmdName = (isGroup && cmdName === group) ? "" : cmdName;
 
-    let aliases = cmd.aliases ?? [];
+    let aliases = aliasesByCmd.get(cmd) ?? [];
     if (effectiveCmdName === "" && isGroup) {
       // The base command of a group (e.g. `add <name>` beside `add project`)
       // is registered as the group's default subcommand, never as flags on the
       // group itself. Commander parses a parent's options before dispatching,
       // so flags on the group swallowed same-named subcommand flags:
       // `add project X -f <folder>` lost -f to the parent's --flagged and
-      // created X at the root. Group-prefixed aliases ("add task", "add t")
-      // become the default subcommand's name and aliases.
-      const subAliases = aliases
-        .filter(a => a.startsWith(`${group} `))
-        .map(a => a.slice(group.length + 1))
-        .sort((a, b) => b.length - a.length);
+      // created X at the root. Its aliases ("add task", "add t") supply the
+      // default subcommand's name (the longest) and aliases.
+      const subAliases = [...aliases].sort((a, b) => b.length - a.length);
       const defaultName = subAliases[0] ?? group;
       aliases = subAliases.slice(1);
       content += `

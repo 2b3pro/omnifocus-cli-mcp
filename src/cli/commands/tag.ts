@@ -9,7 +9,7 @@ export function registerTagCommands(program: Command, client: OmniFocusClient) {
 
   tag.command("tasks")
     .description("List tasks carrying tag(s). Comma-separate for multi-tag search.")
-    .alias("tag list")
+    .alias("list")
     .argument("<tags>", "Tag name(s) or ID — comma-separated for multiple")
     .option("-l, --limit <number>", "Maximum results", "100")
     .option("-a, --all", "Include completed tasks")
@@ -48,7 +48,7 @@ export function registerTagCommands(program: Command, client: OmniFocusClient) {
 
   tag.command("add")
     .description("Create a new tag.")
-    .alias("tag create")
+    .alias("create")
     .argument("<name>", "Tag name")
     .option("-p, --parent <string>", "Parent tag ID")
     .option("--no-next-action", "Disable next action")
@@ -83,7 +83,7 @@ export function registerTagCommands(program: Command, client: OmniFocusClient) {
 
   tag.command("modify")
     .description("Modify an existing tag.")
-    .alias("tag mod")
+    .alias("mod")
     .argument("<id>", "Tag ID")
     .option("--name <string>", "Rename tag")
     .option("--hidden", "Hide (drop) tag")
@@ -124,7 +124,7 @@ export function registerTagCommands(program: Command, client: OmniFocusClient) {
 
   tag.command("delete")
     .description("Delete a tag.")
-    .alias("tag rm")
+    .alias("rm")
     .argument("<id>", "Tag ID")
     .action(async (...args) => {
       const options = args[args.length - 2];

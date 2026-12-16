@@ -9,7 +9,7 @@ export function registerGetCommands(program: Command, client: OmniFocusClient) {
 
   get.command("task")
     .description("Get detailed information about a task.")
-    .alias("get t")
+    .alias("t")
     .argument("<id>", "Task ID")
     .action(async (...args) => {
       const options = args[args.length - 2];
@@ -41,7 +41,7 @@ export function registerGetCommands(program: Command, client: OmniFocusClient) {
 
   get.command("project")
     .description("Get detailed information about a project.")
-    .alias("get p")
+    .alias("p")
     .argument("<idOrName>", "Project name or ID")
     .action(async (...args) => {
       const options = args[args.length - 2];
@@ -73,7 +73,7 @@ export function registerGetCommands(program: Command, client: OmniFocusClient) {
 
   get.command("project-tasks")
     .description("List tasks in a project.")
-    .alias("get pt")
+    .alias("pt")
     .argument("<projectId>", "Project ID")
     .option("-l, --limit <number>", "Maximum results", "100")
     .option("-a, --all", "Include completed tasks")

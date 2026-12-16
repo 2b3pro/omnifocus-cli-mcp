@@ -10,18 +10,25 @@ export function buildListProjectsScript(args: ListProjectsArgs): string {
 
   var projects = flattenedProjects.slice();
 
-  // Filter by status
-  if (args.status === "active") {
-    projects = projects.filter(function(p) { return p.status === Project.Status.Active; });
-  } else if (args.status === "onHold") {
-    projects = projects.filter(function(p) { return p.status === Project.Status.OnHold; });
-  } else if (args.status === "done") {
-    projects = projects.filter(function(p) { return p.status === Project.Status.Done; });
-  } else if (args.status === "dropped") {
-    projects = projects.filter(function(p) { return p.status === Project.Status.Dropped; });
+  // Filter by status: one status, or several (CLI --on-hold sends ["active", "onHold"])
+  if (args.status) {
+    var statusByName = { active: Project.Status.Active, onHold: Project.Status.OnHold, done: Project.Status.Done, dropped: Project.Status.Dropped };
+    var wanted = [].concat(args.status).map(function(s) { return statusByName[s]; });
+    projects = projects.filter(function(p) { return wanted.indexOf(p.status) !== -1; });
   }
 
-  // Filter by folder
+  // Filter by folder: CLI --folder takes an id or a name, resolved like create/move
+  if (args.folder) {
+    var folder = byId(Folder, args.folder);
+    if (folder) {
+      var folderPk = folder.id.primaryKey;
+      projects = projects.filter(function(p) { return p.parentFolder && p.parentFolder.id.primaryKey === folderPk; });
+    } else if (flattenedFolders.some(function(f) { return f.name === args.folder; })) {
+      projects = projects.filter(function(p) { return p.parentFolder && p.parentFolder.name === args.folder; });
+    } else {
+      throw new Error("Folder not found: " + args.folder);
+    }
+  }
   if (args.folderId) {
     projects = projects.filter(function(p) {
       return p.parentFolder && p.parentFolder.id.primaryKey === args.folderId;

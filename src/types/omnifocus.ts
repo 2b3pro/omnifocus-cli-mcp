@@ -271,8 +271,12 @@ export interface UpdateTaskNotificationArgs {
   relativeOffset?: number;
 }
 
+type ProjectStatusName = "active" | "onHold" | "done" | "dropped";
+
 export interface ListProjectsArgs {
-  status?: "active" | "onHold" | "done" | "dropped";
+  status?: ProjectStatusName | ProjectStatusName[] | null;
+  /** Folder id or name (CLI --folder); resolved in the script. */
+  folder?: string;
   folderId?: string;
   folderName?: string;
   search?: string;

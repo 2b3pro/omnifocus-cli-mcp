@@ -5,11 +5,11 @@ import { formatOutput } from "../output.js";
 import { parseCliDate, parseCsv } from "../dates-cli.js";
 
 export function registerListCommands(program: Command, client: OmniFocusClient) {
-  const list = program.command("list").description("list commands");
+  const list = program.command("list").alias("ls").description("list commands");
 
   list.command("inbox")
     .description("List active tasks in the Inbox (pass --all to include completed and dropped).")
-    .alias("ls i")
+    .alias("i")
     .option("-l, --limit <number>", "Maximum results", "100")
     .option("-a, --all", "Include completed and dropped tasks")
     .option("--brief", "Brief output", true)
@@ -152,11 +152,11 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
 
   list.command("projects")
     .description("List all active projects.")
-    .alias("ls p")
+    .alias("p")
     .option("-f, --folder <string>", "Filter by folder name or ID")
     .option("-l, --limit <number>", "Maximum results", "100")
-    .option("-a, --all", "Include completed/dropped/on-hold")
     .option("--on-hold", "Include on-hold projects")
+    .option("-a, --all", "Include completed/dropped/on-hold")
     .option("--brief", "Brief output", true)
     .option("--full", "Full output")
     .action(async (...args) => {
@@ -167,7 +167,7 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
       let stdinData = "";
       
 
-      const clientArgs: any = { ...{} };
+      const clientArgs: any = { ...{"status":"active"} };
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
@@ -181,8 +181,8 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
       // Map flags
       if (options.folder !== undefined) clientArgs["folder"] = options.folder;
       if (options.limit !== undefined) clientArgs["limit"] = options.limit;
-      if (options.all !== undefined) clientArgs["all"] = options.all;
-      if (options.onHold !== undefined) clientArgs["on-hold"] = options.onHold;
+      if (options.onHold !== undefined) clientArgs["status"] = ["active","onHold"];
+      if (options.all !== undefined) clientArgs["status"] = null;
       if (options.brief !== undefined) clientArgs["brief"] = options.brief;
       if (options.full !== undefined) clientArgs["full"] = options.full;
 
@@ -194,7 +194,7 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
 
   list.command("folders")
     .description("List folder hierarchy.")
-    .alias("ls f")
+    .alias("f")
     .option("-l, --limit <number>", "Maximum results", "100")
     .option("-f, --folder <string>", "List subfolders within this folder")
     .option("-r, --root-only", "Only show top-level folders")
@@ -232,7 +232,7 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
 
   list.command("tags")
     .description("List all tags.")
-    .alias("ls t")
+    .alias("t")
     .option("-l, --limit <number>", "Maximum results", "100")
     .option("--hidden", "Include hidden tags")
     .action(async (...args) => {

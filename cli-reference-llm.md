@@ -35,7 +35,7 @@ FLAGS: --limit|-l, --all|-a, --project|-p, --tag|-t, --flagged|-f, --available, 
 
 ### `of list projects`
 ALIAS: `ls p`
-FLAGS: --folder|-f, --limit|-l, --all|-a, --on-hold, --brief, --full
+FLAGS: --folder|-f, --limit|-l, --on-hold, --all|-a, --brief, --full
 
 ### `of list folders`
 ALIAS: `ls f`

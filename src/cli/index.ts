@@ -27,6 +27,10 @@ const client = new Proxy(realClient, {
 program
   .name("of")
   .description("OmniFocus CLI-MCP")
+  // Commander 12 drops extra positionals silently (unquoted `of add Buy milk`
+  // created "Buy"). Fail loudly instead. Set before registerAllCommands below:
+  // subcommands copy this setting when they are created.
+  .allowExcessArguments(false)
   .version(pkg.version)
   .option("--json", "Emit JSON to stdout")
   .option("--pretty", "Pretty-print JSON output")

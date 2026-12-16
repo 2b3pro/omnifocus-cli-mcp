@@ -156,11 +156,13 @@ export const CLI_METADATA: Partial<Record<keyof OmniFocusClient, MethodMeta>> = 
         flags: [
           { long: "folder", short: "f", type: "string", description: "Filter by folder name or ID" },
           { long: "limit", short: "l", type: "number", default: 100, description: "Maximum results" },
-          { long: "all", short: "a", type: "boolean", description: "Include completed/dropped/on-hold" },
-          { long: "on-hold", type: "boolean", description: "Include on-hold projects" },
+          // --on-hold precedes --all so the generated code applies --all last when both are given.
+          { long: "on-hold", type: "boolean", argKey: "status", bindValue: ["active", "onHold"], description: "Include on-hold projects" },
+          { long: "all", short: "a", type: "boolean", argKey: "status", bindValue: null, description: "Include completed/dropped/on-hold" },
           { long: "brief", type: "boolean", default: true, description: "Brief output" },
           { long: "full", type: "boolean", description: "Full output" },
         ],
+        bindArgs: { status: "active" },
         outputShape: "project[]",
       },
     ],
