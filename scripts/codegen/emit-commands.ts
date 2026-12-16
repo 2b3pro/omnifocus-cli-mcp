@@ -90,10 +90,25 @@ export function register${capitalize(group)}Commands(program: Command, client: O
     const effectiveParent = (isGroup && cmdName === group) ? group : parent;
     const effectiveCmdName = (isGroup && cmdName === group) ? "" : cmdName;
 
+    let aliases = cmd.aliases ?? [];
     if (effectiveCmdName === "" && isGroup) {
-      // It's the base command, we configure the group object itself
+      // The base command of a group (e.g. `add <name>` beside `add project`)
+      // is registered as the group's default subcommand, never as flags on the
+      // group itself. Commander parses a parent's options before dispatching,
+      // so flags on the group swallowed same-named subcommand flags:
+      // `add project X -f <folder>` lost -f to the parent's --flagged and
+      // created X at the root. Group-prefixed aliases ("add task", "add t")
+      // become the default subcommand's name and aliases.
+      const subAliases = aliases
+        .filter(a => a.startsWith(`${group} `))
+        .map(a => a.slice(group.length + 1))
+        .sort((a, b) => b.length - a.length);
+      const defaultName = subAliases[0] ?? group;
+      aliases = subAliases.slice(1);
       content += `
-  ${group}
+  ${group}.description("${cmd.description}");
+
+  ${group}.command("${defaultName}", { isDefault: true })
     .description("${cmd.description}")
 `;
     } else {
@@ -103,10 +118,8 @@ export function register${capitalize(group)}Commands(program: Command, client: O
 `;
     }
 
-    if (cmd.aliases) {
-      for (const alias of cmd.aliases) {
-        content += `    .alias("${alias}")\n`;
-      }
+    for (const alias of aliases) {
+      content += `    .alias("${alias}")\n`;
     }
 
     if (cmd.positional) {

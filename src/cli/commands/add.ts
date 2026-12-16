@@ -7,10 +7,11 @@ import { parseCliDate, parseCsv } from "../dates-cli.js";
 export function registerAddCommands(program: Command, client: OmniFocusClient) {
   const add = program.command("add").description("add commands");
 
-  add
+  add.description("Add a new task.");
+
+  add.command("task", { isDefault: true })
     .description("Add a new task.")
-    .alias("add t")
-    .alias("add task")
+    .alias("t")
     .argument("<name>", "Task name")
     .option("-p, --project <string>", "Project name or ID")
     .option("-n, --note <string>", "Task note")
