@@ -6,7 +6,7 @@ format: compact
 # of CLI-MCP (OmniFocus 4 macOS)
 
 ## Global Opts
-`--json` `--pretty` `-q/--quiet` `--dry-run` `-l/--limit N`
+`--json` `--pretty` `-q/--quiet` `--dry-run` `--no-preflight` `-l/--limit N`
 
 ## Dates
 `today` `tomorrow` `+3d` `+1w` `next week` `YYYY-MM-DD`

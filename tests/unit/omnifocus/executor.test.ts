@@ -12,7 +12,7 @@ vi.mock("node:util", () => ({
 }));
 
 // Import after mocking
-const { runOmniJS, runOmniJSJson, runJXA, runJXAJson } = await import("../../../src/omnifocus/executor.js");
+const { runOmniJS, runOmniJSJson, runJXA, runJXAJson, isOmniFocusRunning } = await import("../../../src/omnifocus/executor.js");
 
 describe("runOmniJS", () => {
   beforeEach(() => {
@@ -70,6 +70,23 @@ describe("runOmniJS", () => {
       killed: true,
     });
     await expect(runOmniJS("test")).rejects.toThrow("timed out");
+  });
+
+  it("should throw TimeoutError when terminated by a signal", async () => {
+    mockExecFileAsync.mockRejectedValue({
+      stderr: "",
+      code: null,
+      killed: false,
+      signal: "SIGTERM",
+    });
+    await expect(runOmniJS("test")).rejects.toThrow("timed out");
+  });
+
+  it("should prepend an O(1) byIdentifier-aware byId helper in OMNIJS_PRELUDE", async () => {
+    mockExecFileAsync.mockResolvedValue({ stdout: "ok", stderr: "" });
+    await runOmniJS("byId(Task, 'abc')");
+    const jxaScript = mockExecFileAsync.mock.calls[0][1][3] as string;
+    expect(jxaScript).toContain("target.byIdentifier");
   });
 
   it("should throw ScriptError for generic failures", async () => {
@@ -169,5 +186,24 @@ describe("runJXAJson", () => {
   it("should throw a descriptive error on unparseable output", async () => {
     mockExecFileAsync.mockResolvedValue({ stdout: "not json", stderr: "" });
     await expect(runJXAJson("noop()")).rejects.toThrow(/Failed to parse OmniFocus response as JSON/);
+  });
+});
+
+describe("isOmniFocusRunning", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("should check Application('OmniFocus').running() via JXA without evaluateJavascript", async () => {
+    mockExecFileAsync.mockResolvedValue({ stdout: '{"running":true}', stderr: "" });
+    await expect(isOmniFocusRunning()).resolves.toBe(true);
+    const [, argv] = mockExecFileAsync.mock.calls[0];
+    expect(argv[3]).toContain('Application("OmniFocus").running()');
+    expect(argv[3]).not.toContain("evaluateJavascript");
+  });
+
+  it("should return false when OmniFocus is not running", async () => {
+    mockExecFileAsync.mockResolvedValue({ stdout: '{"running":false}', stderr: "" });
+    await expect(isOmniFocusRunning()).resolves.toBe(false);
   });
 });

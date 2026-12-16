@@ -62,6 +62,7 @@ of --help
 - **Notifications:** `of notify add <taskId> --at "2026-10-05 09:00"` or `--before-due 1h30m`; `of notify list <taskId>`; `of notify modify <taskId> <notificationId> --before-due 2d`; `of notify remove <taskId> <notificationId>`
 - **Search:** `of search "report"` — or filter: `of search --tag waiting --project "Q3 Launch" --flagged`
 - **Projects:** `of list projects`
+- **Flagged:** `of list flagged` (active only by default; pass `--all` to include completed/dropped)
 - **Today:** `of list today`
 - **Sync:** `of sync` — pushes local changes to OmniSync and pulls from your other devices
 
@@ -71,6 +72,7 @@ of --help
 - `--pretty`: Pretty-print JSON output
 - `-q, --quiet`: Output only IDs (useful for piping: `of ls i -q | xargs of complete`)
 - `--dry-run`: Preview changes without executing them
+- `--no-preflight`: Skip the OmniFocus running check before executing
 
 ### Natural Dates
 
@@ -222,6 +224,7 @@ This fork expands the original MCP server into a comprehensive toolkit for OmniF
 - **Backdated Completions:** `of complete <id> --on -2d` (MCP: `completionDate`) logs work that finished earlier, instead of always stamping now.
 - **Inheritance-Aware Filters:** Due, defer, planned, and flagged filters key off the `effective*` properties, so a task inheriting its project's date or flag surfaces the way it does in OmniFocus's own perspectives.
 - **Status-Accurate Counts:** `get_database_summary` and `dump_database` derive due-soon/overdue from `Task.Status` and flagged from `effectiveFlagged`, so inherited and non-Available tasks are counted the way OmniFocus's own perspectives count them.
+- **Fast O(1) Lookups & Lightweight Preflight:** Entity lookups by ID use OmniFocus's native `byIdentifier()` API instead of scanning `flattenedTasks`/`flattenedProjects`, and CLI preflight checks `Application("OmniFocus").running()` via JXA instead of issuing a second `evaluateJavascript` round-trip.
 - **Safe Live Test Harness:** Integration tests create prefix-tagged items and clean up after themselves, with a standalone orphan sweep (`npm run test:integration:cleanup`).
 
 ## Requirements

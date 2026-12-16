@@ -171,10 +171,11 @@ describe("task script builders", () => {
   });
 
   describe("buildGetTaskScript", () => {
-    it("should include task ID", () => {
+    it("should include task ID and use O(1) Task lookup instead of scanning flattenedTasks", () => {
       const script = buildGetTaskScript("task-123");
       expect(script).toContain("task-123");
-      expect(script).toContain("byId");
+      expect(script).toContain("byId(Task,");
+      expect(script).not.toContain("byId(flattenedTasks");
     });
 
     it("should accept object args", () => {

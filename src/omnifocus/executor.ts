@@ -6,10 +6,22 @@ import { logger } from "../utils/logger.js";
 
 const execFileAsync = promisify(execFile);
 
-/** OmniJS helper functions prepended to every script */
-const OMNIJS_PRELUDE = `function byId(collection, id) {
-  for (var i = 0; i < collection.length; i++) {
-    if (collection[i].id && collection[i].id.primaryKey === id) return collection[i];
+/**
+ * OmniJS helper functions prepended to every script.
+ *
+ * When passed an OmniFocus class constructor (Task, Project, Folder, Tag) that
+ * exposes `byIdentifier`, uses OmniFocus's native O(1) index lookup instead of
+ * materializing and linearly scanning `flattenedTasks` / `flattenedProjects` /
+ * etc. Falls back to a linear scan for plain arrays/collections.
+ */
+const OMNIJS_PRELUDE = `function byId(target, id) {
+  if (!id) return null;
+  if (target && typeof target.byIdentifier === "function") {
+    return target.byIdentifier(id);
+  }
+  for (var i = 0; i < target.length; i++) {
+    var item = target[i];
+    if (item && item.id && item.id.primaryKey === id) return item;
   }
   return null;
 }`;
@@ -33,9 +45,9 @@ function enqueueOsascript(jxaScript: string, label: string, preview: string): Pr
 
       return stdout.trim();
     } catch (error: unknown) {
-      const execError = error as { stderr?: string; code?: number | null; killed?: boolean };
+      const execError = error as { stderr?: string; code?: number | null; killed?: boolean; signal?: string | null };
       const stderr = execError.stderr || "";
-      const exitCode = execError.killed ? null : (execError.code ?? 1);
+      const exitCode = execError.killed || execError.signal ? null : (execError.code ?? 1);
 
       logger.error(`${label} execution failed`, { stderr, exitCode });
       logger.debug("Failed script preview", { script: preview.substring(0, 500) });
@@ -85,6 +97,18 @@ export async function runOmniJSJson<T>(omniScript: string): Promise<T> {
  */
 export async function runJXAJson<T>(jxaScript: string): Promise<T> {
   return parseJsonResult<T>(await runJXA(jxaScript), "JXA");
+}
+
+/**
+ * Lightweight preflight check via JXA `Application("OmniFocus").running()`.
+ * Checks whether OmniFocus is running without launching it or sending an
+ * `evaluateJavascript` round-trip to its main thread.
+ */
+export async function isOmniFocusRunning(): Promise<boolean> {
+  const result = await runJXAJson<{ running: boolean }>(
+    `JSON.stringify({ running: Application("OmniFocus").running() })`,
+  );
+  return result.running === true;
 }
 
 function parseJsonResult<T>(raw: string, label: string): T {

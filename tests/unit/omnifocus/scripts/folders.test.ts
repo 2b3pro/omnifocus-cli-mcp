@@ -46,7 +46,7 @@ describe("folder script builders", () => {
     it("should handle parent folder by ID", () => {
       const script = buildCreateFolderScript({ name: "Sub", parentFolderId: "folder-1" });
       expect(script).toContain("folder-1");
-      expect(script).toContain("byId(flattenedFolders");
+      expect(script).toContain("byId(Folder");
     });
 
     it("should handle parent folder by name", () => {

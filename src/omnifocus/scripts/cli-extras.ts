@@ -6,7 +6,7 @@ export function buildHoldProjectScript(idOrName: string): string {
   return `(() => {
     var args = JSON.parse(${JSON.stringify(argsJson)});
     ${serializeProjectFn}
-    var project = byId(flattenedProjects, args.idOrName);
+    var project = byId(Project, args.idOrName);
     if (!project) {
       var matches = flattenedProjects.filter(function(p) { return p.name === args.idOrName; });
       if (matches.length > 0) project = matches[0];
@@ -22,7 +22,7 @@ export function buildActivateProjectScript(idOrName: string): string {
   return `(() => {
     var args = JSON.parse(${JSON.stringify(argsJson)});
     ${serializeProjectFn}
-    var project = byId(flattenedProjects, args.idOrName);
+    var project = byId(Project, args.idOrName);
     if (!project) {
       var matches = flattenedProjects.filter(function(p) { return p.name === args.idOrName; });
       if (matches.length > 0) project = matches[0];
@@ -54,7 +54,7 @@ export function buildReorderTaskScript(args: ReorderTaskArgs): string {
   return `(() => {
     var args = JSON.parse(${JSON.stringify(argsJson)});
     ${serializeTaskFn}
-    var task = byId(flattenedTasks, args.taskId);
+    var task = byId(Task, args.taskId);
     if (!task) return JSON.stringify({ notFound: true });
 
     var parent = task.parentTask || task.containingProject;
@@ -64,10 +64,10 @@ export function buildReorderTaskScript(args: ReorderTaskArgs): string {
     } else if (args.bottom) {
       moveTasks([task], parent.ending);
     } else if (args.before) {
-      var target = byId(flattenedTasks, args.before);
+      var target = byId(Task, args.before);
       if (target) moveTasks([task], target.before);
     } else if (args.after) {
-      var target = byId(flattenedTasks, args.after);
+      var target = byId(Task, args.after);
       if (target) moveTasks([task], target.after);
     }
 

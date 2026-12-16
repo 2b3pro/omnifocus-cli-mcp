@@ -38,7 +38,7 @@ export function registerSearchCommands(program: Command, client: OmniFocusClient
       clientArgs["query"] = positionalArgs[0];
 
       // Map flags
-      if (options.limit !== undefined) clientArgs["limit"] = options.limit;
+      if (options.limit !== undefined) clientArgs["limit"] = parseInt(options.limit, 10);
       if (options.all !== undefined) clientArgs["all"] = options.all;
       if (options.project !== undefined) clientArgs["project"] = options.project;
       if (options.tag !== undefined) clientArgs["tag"] = options.tag;

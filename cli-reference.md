@@ -12,14 +12,14 @@ Show a summary of the database.
 
 ### `of list inbox`
 
-List tasks in the Inbox.
+List active tasks in the Inbox (pass --all to include completed and dropped).
 
 **Aliases:** `ls i`
 
 **Options:**
 
 - `--limit`, `-l` (number): Maximum results
-- `--all`, `-a` (boolean): Include completed
+- `--all`, `-a` (boolean): Include completed and dropped tasks
 - `--brief` (boolean): Brief output
 - `--full` (boolean): Full output
 
@@ -46,12 +46,12 @@ List tasks due or available today.
 
 ### `of list flagged`
 
-List all flagged tasks.
+List active flagged tasks (pass --all to include completed and dropped).
 
 **Options:**
 
 - `--limit`, `-l` (number): Maximum results
-- `--all`, `-a` (boolean): Include completed
+- `--all`, `-a` (boolean): Include completed and dropped tasks
 - `--brief` (boolean): Brief output
 - `--full` (boolean): Full output
 

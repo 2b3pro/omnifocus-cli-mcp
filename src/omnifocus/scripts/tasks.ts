@@ -100,8 +100,8 @@ export function buildListTasksScript(args: ListTasksArgs): string {
   ${taskFilterLogicFn}
 
   // Pagination
-  var offset = args.offset || 0;
-  var limit = args.limit || 100;
+  var offset = Number(args.offset) || 0;
+  var limit = Number(args.limit) || 100;
   tasks = tasks.slice(offset, offset + limit);
 
   return JSON.stringify(tasks.map(serializeTask));
@@ -128,7 +128,7 @@ export function buildGetTaskScript(args: string | GetTaskArgs): string {
   ${serializeTaskFn}
   ${serializeTaskWithChildrenFn}
 
-  var task = byId(flattenedTasks, args.id);
+  var task = byId(Task, args.id);
   if (!task) {
     throw new Error("Task not found: " + args.id);
   }
@@ -140,7 +140,7 @@ export function buildGetTaskScript(args: string | GetTaskArgs): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
-  var task = byId(flattenedTasks, args.id);
+  var task = byId(Task, args.id);
   if (!task) {
     throw new Error("Task not found: " + args.id);
   }
@@ -171,7 +171,7 @@ export function buildCreateTaskScript(args: CreateTaskArgs): string {
   }
 
   if (args.projectId) {
-    var project = byId(flattenedProjects, args.projectId);
+    var project = byId(Project, args.projectId);
     if (!project) throw new Error("Project not found: " + args.projectId);
     moveTasks([task], project.ending);
   } else if (args.projectName) {
@@ -180,7 +180,7 @@ export function buildCreateTaskScript(args: CreateTaskArgs): string {
     moveTasks([task], projects[0].ending);
   } else if (args.project) {
     // id-or-name convenience: resolve by ID first, then by name.
-    var destProject = byId(flattenedProjects, args.project);
+    var destProject = byId(Project, args.project);
     if (!destProject) {
       var pmatches = flattenedProjects.filter(function(p) { return p.name === args.project; });
       if (pmatches.length === 0) throw new Error("Project not found: " + args.project);
@@ -215,7 +215,7 @@ export function buildUpdateTaskScript(args: UpdateTaskArgs): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
-  var task = byId(flattenedTasks, args.id);
+  var task = byId(Task, args.id);
   if (!task) throw new Error("Task not found: " + args.id);
 
   if (args.name !== undefined) task.name = args.name;
@@ -254,7 +254,7 @@ export function buildUpdateTaskScript(args: UpdateTaskArgs): string {
 
   // Move to a different project, resolved by ID then by name.
   if (args.project !== undefined) {
-    var destProject = byId(flattenedProjects, args.project);
+    var destProject = byId(Project, args.project);
     if (!destProject) {
       var pmatches = flattenedProjects.filter(function(p) { return p.name === args.project; });
       if (pmatches.length === 0) throw new Error("Project not found: " + args.project);
@@ -298,7 +298,7 @@ export function buildCompleteTaskScript(id: string, completionDate?: string): st
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
-  var task = byId(flattenedTasks, args.id);
+  var task = byId(Task, args.id);
   if (!task) throw new Error("Task not found: " + args.id);
   // markComplete(date) backdates the completion; markComplete() stamps now.
   if (args.completionDate) task.markComplete(new Date(args.completionDate));
@@ -313,7 +313,7 @@ export function buildUncompleteTaskScript(id: string): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
-  var task = byId(flattenedTasks, args.id);
+  var task = byId(Task, args.id);
   if (!task) throw new Error("Task not found: " + args.id);
   task.markIncomplete();
   return JSON.stringify(serializeTask(task));
@@ -326,7 +326,7 @@ export function buildDropTaskScript(id: string): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
-  var task = byId(flattenedTasks, args.id);
+  var task = byId(Task, args.id);
   if (!task) throw new Error("Task not found: " + args.id);
   task.drop(false);
   return JSON.stringify(serializeTask(task));
@@ -338,7 +338,7 @@ export function buildDeleteTaskScript(id: string): string {
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
 
-  var task = byId(flattenedTasks, args.id);
+  var task = byId(Task, args.id);
   if (!task) throw new Error("Task not found: " + args.id);
   deleteObject(task);
   return JSON.stringify({ deleted: true, id: args.id });
@@ -352,18 +352,18 @@ export function buildMoveTasksScript(args: MoveTasksArgs): string {
   ${serializeTaskFn}
 
   var tasks = args.taskIds.map(function(id) {
-    var t = byId(flattenedTasks, id);
+    var t = byId(Task, id);
     if (!t) throw new Error("Task not found: " + id);
     return t;
   });
 
   var destination;
   if (args.parentTaskId) {
-    var parentTask = byId(flattenedTasks, args.parentTaskId);
+    var parentTask = byId(Task, args.parentTaskId);
     if (!parentTask) throw new Error("Parent task not found: " + args.parentTaskId);
     destination = parentTask.ending;
   } else if (args.projectId) {
-    var project = byId(flattenedProjects, args.projectId);
+    var project = byId(Project, args.projectId);
     if (!project) throw new Error("Project not found: " + args.projectId);
     destination = project.ending;
   } else if (args.projectName) {
@@ -386,14 +386,14 @@ export function buildDuplicateTasksScript(args: DuplicateTasksArgs): string {
   ${serializeTaskFn}
 
   var tasks = args.taskIds.map(function(id) {
-    var t = byId(flattenedTasks, id);
+    var t = byId(Task, id);
     if (!t) throw new Error("Task not found: " + id);
     return t;
   });
 
   var destination;
   if (args.projectId) {
-    var project = byId(flattenedProjects, args.projectId);
+    var project = byId(Project, args.projectId);
     if (!project) throw new Error("Project not found: " + args.projectId);
     destination = project.ending;
   } else if (args.projectName) {
@@ -415,7 +415,7 @@ export function buildSetTaskTagsScript(args: SetTaskTagsArgs): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
-  var task = byId(flattenedTasks, args.taskId);
+  var task = byId(Task, args.taskId);
   if (!task) throw new Error("Task not found: " + args.taskId);
 
   var tagMap = {};
@@ -456,7 +456,7 @@ export function buildAddTaskNotificationScript(args: AddTaskNotificationArgs): s
   ${serializeTaskFn}
   ${serializeTaskNotificationFn}
 
-  var task = byId(flattenedTasks, args.taskId);
+  var task = byId(Task, args.taskId);
   if (!task) throw new Error("Task not found: " + args.taskId);
 
   var notif = null;
@@ -485,7 +485,7 @@ export function buildUpdateTaskNotificationScript(args: UpdateTaskNotificationAr
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskNotificationFn}
 
-  var task = byId(flattenedTasks, args.taskId);
+  var task = byId(Task, args.taskId);
   if (!task) throw new Error("Task not found: " + args.taskId);
 
   var notif = null;
@@ -528,7 +528,7 @@ export function buildAppendTaskNoteScript(taskId: string, text: string): string 
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
-  var task = byId(flattenedTasks, args.taskId);
+  var task = byId(Task, args.taskId);
   if (!task) throw new Error("Task not found: " + args.taskId);
   task.appendStringToNote(args.text);
   return JSON.stringify(serializeTask(task));
@@ -541,7 +541,7 @@ export function buildConvertTaskToProjectScript(taskId: string): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeProjectFn}
 
-  var task = byId(flattenedTasks, args.taskId);
+  var task = byId(Task, args.taskId);
   if (!task) throw new Error("Task not found: " + args.taskId);
   var projects = convertTasksToProjects([task], library.ending);
   if (projects.length === 0) throw new Error("Failed to convert task to project");
@@ -568,7 +568,7 @@ export function buildListTaskNotificationsScript(taskId: string): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskNotificationFn}
 
-  var task = byId(flattenedTasks, args.taskId);
+  var task = byId(Task, args.taskId);
   if (!task) throw new Error("Task not found: " + args.taskId);
 
   return JSON.stringify(task.notifications.map(serializeTaskNotification));
@@ -580,7 +580,7 @@ export function buildRemoveTaskNotificationScript(taskId: string, notificationId
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
 
-  var task = byId(flattenedTasks, args.taskId);
+  var task = byId(Task, args.taskId);
   if (!task) throw new Error("Task not found: " + args.taskId);
 
   var notif = null;
@@ -653,11 +653,11 @@ export function buildBatchCreateTasksScript(args: BatchCreateTasksArgs): string 
 
   var destination;
   if (args.parentTaskId) {
-    var parentTask = byId(flattenedTasks, args.parentTaskId);
+    var parentTask = byId(Task, args.parentTaskId);
     if (!parentTask) throw new Error("Parent task not found: " + args.parentTaskId);
     destination = parentTask.ending;
   } else if (args.projectId) {
-    var project = byId(flattenedProjects, args.projectId);
+    var project = byId(Project, args.projectId);
     if (!project) throw new Error("Project not found: " + args.projectId);
     destination = project.ending;
   } else if (args.projectName) {
@@ -682,7 +682,7 @@ export function buildBatchDeleteTasksScript(args: BatchDeleteTasksArgs): string 
   var args = JSON.parse(${JSON.stringify(argsJson)});
   // Phase 1: validate all IDs before mutating
   var tasksToDelete = args.taskIds.map(function(id) {
-    var task = byId(flattenedTasks, id);
+    var task = byId(Task, id);
     if (!task) throw new Error("Task not found: " + id);
     return task;
   });
@@ -703,7 +703,7 @@ export function buildBatchCompleteTasksScript(args: BatchCompleteTasksArgs): str
   ${serializeTaskFn}
   // Phase 1: validate all IDs before mutating
   var tasksToComplete = args.taskIds.map(function(id) {
-    var task = byId(flattenedTasks, id);
+    var task = byId(Task, id);
     if (!task) throw new Error("Task not found: " + id);
     return task;
   });

@@ -110,7 +110,7 @@ MIT License - Created by [Ian Shen](https://github.com/2b3pro).
 function generateLLMReference(): string {
   // LLM variant is token-optimized
   let content = "---\ntitle: OmniFocus CLI-MCP LLM Reference\nformat: compact\n---\n\n# of CLI-MCP (OmniFocus 4 macOS)\n\n";
-  content += "## Global Opts\n`--json` `--pretty` `-q/--quiet` `--dry-run` `-l/--limit N`\n\n";
+  content += "## Global Opts\n`--json` `--pretty` `-q/--quiet` `--dry-run` `--no-preflight` `-l/--limit N`\n\n";
   content += "## Dates\n`today` `tomorrow` `+3d` `+1w` `next week` `YYYY-MM-DD`\n\n---\n\n";
 
   for (const [methodName, meta] of Object.entries(CLI_METADATA)) {

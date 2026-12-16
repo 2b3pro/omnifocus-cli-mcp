@@ -56,7 +56,7 @@ export function buildGetProjectScript(idOrName: string): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeProjectFn}
 
-  var project = byId(flattenedProjects, args.idOrName);
+  var project = byId(Project, args.idOrName);
   if (!project) {
     var matches = flattenedProjects.filter(function(p) { return p.name === args.idOrName; });
     if (matches.length > 0) project = matches[0];
@@ -75,14 +75,14 @@ export function buildCreateProjectScript(args: CreateProjectArgs): string {
 
   var folder = null;
   if (args.folderId) {
-    folder = byId(flattenedFolders, args.folderId);
+    folder = byId(Folder, args.folderId);
     if (!folder) throw new Error("Folder not found: " + args.folderId);
   } else if (args.folderName) {
     var folders = flattenedFolders.filter(function(f) { return f.name === args.folderName; });
     if (folders.length === 0) throw new Error("Folder not found: " + args.folderName);
     folder = folders[0];
   } else if (args.folder) {
-    folder = byId(flattenedFolders, args.folder);
+    folder = byId(Folder, args.folder);
     if (!folder) {
       var fmatches = flattenedFolders.filter(function(f) { return f.name === args.folder; });
       if (fmatches.length === 0) throw new Error("Folder not found: " + args.folder);
@@ -135,7 +135,7 @@ export function buildUpdateProjectScript(args: UpdateProjectArgs): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeProjectFn}
 
-  var project = byId(flattenedProjects, args.id);
+  var project = byId(Project, args.id);
   if (!project) throw new Error("Project not found: " + args.id);
 
   if (args.name !== undefined) project.name = args.name;
@@ -185,7 +185,7 @@ export function buildCompleteProjectScript(id: string): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeProjectFn}
 
-  var project = byId(flattenedProjects, args.id);
+  var project = byId(Project, args.id);
   if (!project) throw new Error("Project not found: " + args.id);
   project.status = Project.Status.Done;
   return JSON.stringify(serializeProject(project));
@@ -198,7 +198,7 @@ export function buildDropProjectScript(id: string): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeProjectFn}
 
-  var project = byId(flattenedProjects, args.id);
+  var project = byId(Project, args.id);
   if (!project) throw new Error("Project not found: " + args.id);
   project.status = Project.Status.Dropped;
   return JSON.stringify(serializeProject(project));
@@ -211,12 +211,12 @@ export function buildMoveProjectScript(args: MoveProjectArgs): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeProjectFn}
 
-  var project = byId(flattenedProjects, args.projectId);
+  var project = byId(Project, args.projectId);
   if (!project) throw new Error("Project not found: " + args.projectId);
 
   var folder = null;
   if (args.folderId) {
-    folder = byId(flattenedFolders, args.folderId);
+    folder = byId(Folder, args.folderId);
     if (!folder) throw new Error("Folder not found: " + args.folderId);
   } else if (args.folderName) {
     var fn = flattenedFolders.filter(function(f) { return f.name === args.folderName; });
@@ -224,7 +224,7 @@ export function buildMoveProjectScript(args: MoveProjectArgs): string {
     folder = fn[0];
   } else if (args.folder) {
     // id-or-name convenience: resolve by ID first, then by name.
-    folder = byId(flattenedFolders, args.folder);
+    folder = byId(Folder, args.folder);
     if (!folder) {
       var fm = flattenedFolders.filter(function(f) { return f.name === args.folder; });
       if (fm.length === 0) throw new Error("Folder not found: " + args.folder);
@@ -243,7 +243,7 @@ export function buildDeleteProjectScript(id: string): string {
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
 
-  var project = byId(flattenedProjects, args.id);
+  var project = byId(Project, args.id);
   if (!project) throw new Error("Project not found: " + args.id);
   deleteObject(project);
   return JSON.stringify({ deleted: true, id: args.id });
@@ -270,7 +270,7 @@ export function buildMarkReviewedScript(id: string): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeProjectFn}
 
-  var project = byId(flattenedProjects, args.id);
+  var project = byId(Project, args.id);
   if (!project) throw new Error("Project not found: " + args.id);
   project.lastReviewDate = new Date();
   return JSON.stringify(serializeProject(project));
@@ -283,7 +283,7 @@ export function buildGetProjectTasksScript(args: GetProjectTasksArgs): string {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
-  var project = byId(flattenedProjects, args.projectId);
+  var project = byId(Project, args.projectId);
   if (!project) throw new Error("Project not found: " + args.projectId);
 
   var tasks = project.flattenedTasks.slice();

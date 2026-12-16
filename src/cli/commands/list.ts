@@ -8,10 +8,10 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
   const list = program.command("list").description("list commands");
 
   list.command("inbox")
-    .description("List tasks in the Inbox.")
+    .description("List active tasks in the Inbox (pass --all to include completed and dropped).")
     .alias("ls i")
     .option("-l, --limit <number>", "Maximum results", "100")
-    .option("-a, --all", "Include completed")
+    .option("-a, --all", "Include completed and dropped tasks")
     .option("--brief", "Brief output", true)
     .option("--full", "Full output")
     .action(async (...args) => {
@@ -22,7 +22,7 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
       let stdinData = "";
       
 
-      const clientArgs: any = { ...{"inInbox":true} };
+      const clientArgs: any = { ...{"inInbox":true,"completed":false} };
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
@@ -34,8 +34,8 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
       
 
       // Map flags
-      if (options.limit !== undefined) clientArgs["limit"] = options.limit;
-      if (options.all !== undefined) clientArgs["all"] = options.all;
+      if (options.limit !== undefined) clientArgs["limit"] = parseInt(options.limit, 10);
+      if (options.all !== undefined) clientArgs["completed"] = null;
       if (options.brief !== undefined) clientArgs["brief"] = options.brief;
       if (options.full !== undefined) clientArgs["full"] = options.full;
 
@@ -71,7 +71,7 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
       
 
       // Map flags
-      if (options.limit !== undefined) clientArgs["limit"] = options.limit;
+      if (options.limit !== undefined) clientArgs["limit"] = parseInt(options.limit, 10);
       if (options.flagged !== undefined) clientArgs["flagged"] = options.flagged;
       if (options.brief !== undefined) clientArgs["brief"] = options.brief;
       if (options.full !== undefined) clientArgs["full"] = options.full;
@@ -83,9 +83,9 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
     });
 
   list.command("flagged")
-    .description("List all flagged tasks.")
+    .description("List active flagged tasks (pass --all to include completed and dropped).")
     .option("-l, --limit <number>", "Maximum results", "100")
-    .option("-a, --all", "Include completed")
+    .option("-a, --all", "Include completed and dropped tasks")
     .option("--brief", "Brief output", true)
     .option("--full", "Full output")
     .action(async (...args) => {
@@ -96,7 +96,7 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
       let stdinData = "";
       
 
-      const clientArgs: any = { ...{"flagged":true} };
+      const clientArgs: any = { ...{"flagged":true,"completed":false} };
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
@@ -108,8 +108,8 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
       
 
       // Map flags
-      if (options.limit !== undefined) clientArgs["limit"] = options.limit;
-      if (options.all !== undefined) clientArgs["all"] = options.all;
+      if (options.limit !== undefined) clientArgs["limit"] = parseInt(options.limit, 10);
+      if (options.all !== undefined) clientArgs["completed"] = null;
       if (options.brief !== undefined) clientArgs["brief"] = options.brief;
       if (options.full !== undefined) clientArgs["full"] = options.full;
 

@@ -86,7 +86,7 @@ describe("project script builders", () => {
     it("should handle folder assignment by ID", () => {
       const script = buildCreateProjectScript({ name: "Test", folderId: "folder-1" });
       expect(script).toContain("folder-1");
-      expect(script).toContain("byId(flattenedFolders");
+      expect(script).toContain("byId(Folder");
     });
 
     it("should handle folder assignment by name", () => {

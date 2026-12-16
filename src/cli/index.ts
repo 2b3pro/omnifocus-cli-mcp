@@ -1,5 +1,7 @@
 import { Command } from "commander";
 import { OmniFocusClient } from "../omnifocus/client.js";
+import { isOmniFocusRunning } from "../omnifocus/executor.js";
+import { NotRunningError } from "../utils/errors.js";
 import { formatError } from "./output.js";
 import { mapErrorToExitCode } from "./exit-codes.js";
 import { registerAllCommands } from "./commands/index.js";
@@ -36,17 +38,16 @@ program
 // Preflight hook
 const PREFLIGHT_BYPASS = new Set(["completion", "help"]);
 
-program.hook("preAction", async (thisCommand) => {
+program.hook("preAction", async (thisCommand, actionCommand) => {
   const opts = thisCommand.opts();
-  
-  if (opts.noPreflight) return;
-  if (PREFLIGHT_BYPASS.has(thisCommand.name())) return;
+
+  if (opts.preflight === false) return;
+  if (PREFLIGHT_BYPASS.has(actionCommand.name())) return;
 
   try {
-    // client.ping() will be implemented in Phase 3
-    // For now, we'll just check if it exists or stub it
-    if ((client as any).ping) {
-      await (client as any).ping();
+    const running = await isOmniFocusRunning();
+    if (!running) {
+      throw new NotRunningError();
     }
   } catch (err) {
     formatError(err, opts);

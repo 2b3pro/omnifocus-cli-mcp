@@ -97,8 +97,8 @@ export function registerGetCommands(program: Command, client: OmniFocusClient) {
       clientArgs["projectId"] = positionalArgs[0];
 
       // Map flags
-      if (options.limit !== undefined) clientArgs["limit"] = options.limit;
-      if (options.all !== undefined) clientArgs["all"] = options.all;
+      if (options.limit !== undefined) clientArgs["limit"] = parseInt(options.limit, 10);
+      if (options.all !== undefined) clientArgs["includeCompleted"] = options.all;
 
       
       const result = await (client as any).getProjectTasks(clientArgs);
