@@ -12,6 +12,12 @@ import {
 } from "../../../src/omnifocus/serializers.js";
 
 describe("serializer templates", () => {
+  // Bug 2026-12-20: OmniFocus calls it dropDate; reading droppedDate always gave null.
+  it("reads the drop date from OmniFocus's own property", () => {
+    expect(serializeTaskFn).toContain("droppedDate: task.dropDate ? task.dropDate.toISOString() : null");
+    expect(serializeProjectFn).toContain("droppedDate: project.dropDate ? project.dropDate.toISOString() : null");
+  });
+
   // ─── serializeTaskFn ────────────────────────────────────────────
 
   describe("serializeTaskFn", () => {

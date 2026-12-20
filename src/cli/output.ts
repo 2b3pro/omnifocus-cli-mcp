@@ -78,12 +78,13 @@ function wrapInV1Schema(result: any, opts: GlobalOpts, outputShape: string): any
 
 function transformTask(t: any, opts: any) {
   const brief = {
+    type: t.type, // search only: task, project, folder or tag
     id: t.id,
     name: t.name,
     dueDate: t.dueDate,
     flagged: t.flagged,
     completed: t.completed,
-    status: t.status,
+    status: t.type === "project" ? transformProjectStatus(t.status) : t.status,
   };
   
   if (opts.full) {
@@ -236,6 +237,8 @@ function getIcon(outputShape: string, item: any): string {
   switch (outputShape) {
     case "task[]":
       if (item.status === "dropped") return "❌";
+      if (item.status === "done") return "✅";
+      if (item.type === "project" || item.type === "folder" || item.type === "tag") return getIcon(`${item.type}[]`, item);
       return item.completed || item.status === "completed" ? "✅" : (item.flagged ? "🚩" : "◯");
     case "project[]": return "📁";
     case "folder[]": return "📂";

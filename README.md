@@ -61,7 +61,7 @@ of --help
 - **Drop Task:** `of drop <id>` (a repeating task moves to its next occurrence and the output says so; `--all-occurrences` ends the series)
 - **Tasks by Tag:** `of tag tasks NOVA` — or multiple in one call: `of tag tasks "NOVA,HITL"` (union by default; `--match all` for intersection, `--full` to include each task's tags)
 - **Notifications:** `of notify add <taskId> --at "2026-10-05 09:00"` or `--before-due 1h30m`; `of notify list <taskId>`; `of notify modify <taskId> <notificationId> --before-due 2d`; `of notify remove <taskId> <notificationId>`
-- **Search:** `of search "report"` — or filter: `of search --tag waiting --project "Q3 Launch" --flagged` (active only by default; pass `--all` to include completed/dropped; each task carries its `status`)
+- **Search:** `of search "report"` — or filter: `of search --tag waiting --project "Q3 Launch" --flagged` (active only by default; pass `--all` to include completed/dropped; each result carries its `type`, and tasks and projects their `status`)
 - **Projects:** `of list projects` (active only by default; `--on-hold` adds on-hold, `--all` includes everything; `-f <folder>` filters by folder name or ID)
 - **Flagged:** `of list flagged` (active only by default; pass `--all` to include completed/dropped)
 - **Today:** `of list today`

@@ -1,4 +1,4 @@
-import { serializeTaskFn, serializeTaskWithChildrenFn, serializeProjectFn, serializeFolderFn, serializeFolderWithChildrenFn, serializeTagFn, serializeTagWithChildrenFn, serializePerspectiveFn } from "../serializers.js";
+import { serializeTaskFn, serializeTaskWithChildrenFn, serializeProjectFn, serializeFolderFn, serializeFolderWithChildrenFn, serializeTagFn, serializeTagWithChildrenFn, serializePerspectiveFn, projectStatusMap } from "../serializers.js";
 import type { DumpDatabaseArgs, SearchArgs } from "../../types/omnifocus.js";
 
 export function buildDatabaseSummaryScript(): string {
@@ -58,6 +58,8 @@ export function buildSearchScript(queryOrArgs: string | SearchArgs, limit = 50):
   var tasks = flattenedTasks;
   for (var i = 0; i < tasks.length && results.length < limit; i++) {
     var t = tasks[i];
+    // A project's root task is the project itself, which plain text search lists below.
+    if (!hasTaskFilter && t.project) continue;
     if (query && t.name.toLowerCase().indexOf(query) === -1 && (t.note || "").toLowerCase().indexOf(query) === -1) continue;
     if (!args.all && (t.taskStatus === Task.Status.Completed || t.taskStatus === Task.Status.Dropped)) continue;
     if (args.flagged === true && !t.flagged) continue;
@@ -99,11 +101,13 @@ export function buildSearchScript(queryOrArgs: string | SearchArgs, limit = 50):
 
   // Projects/folders/tags are only included for plain text search (no task filters).
   if (!hasTaskFilter) {
+    ${projectStatusMap}
     var projects = flattenedProjects;
     for (var i = 0; i < projects.length && results.length < limit; i++) {
       var p = projects[i];
+      if (!args.all && (p.status === Project.Status.Done || p.status === Project.Status.Dropped)) continue;
       if (p.name.toLowerCase().indexOf(query) !== -1 || (p.note || "").toLowerCase().indexOf(query) !== -1) {
-        results.push({ type: "project", id: p.id.primaryKey, name: p.name, note: (p.note || "").substring(0, 200) });
+        results.push({ type: "project", id: p.id.primaryKey, name: p.name, note: (p.note || "").substring(0, 200), status: _projectStatusMap[p.status] || "unknown" });
       }
     }
 

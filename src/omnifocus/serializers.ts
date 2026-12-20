@@ -44,7 +44,7 @@ function serializeTask(task) {
     deferDate: task.deferDate ? task.deferDate.toISOString() : null,
     dueDate: task.dueDate ? task.dueDate.toISOString() : null,
     completionDate: task.completionDate ? task.completionDate.toISOString() : null,
-    droppedDate: task.droppedDate ? task.droppedDate.toISOString() : null,
+    droppedDate: task.dropDate ? task.dropDate.toISOString() : null,
     added: task.added ? task.added.toISOString() : null,
     modified: task.modified ? task.modified.toISOString() : null,
     plannedDate: task.plannedDate ? task.plannedDate.toISOString() : null,
@@ -78,13 +78,15 @@ function serializeTaskWithChildren(task, depth, maxDepth) {
   return result;
 }`;
 
-export const serializeProjectFn = `
+export const projectStatusMap = `
 var _projectStatusMap = {};
 _projectStatusMap[Project.Status.Active] = "active";
 _projectStatusMap[Project.Status.OnHold] = "onHold";
 _projectStatusMap[Project.Status.Done] = "done";
 _projectStatusMap[Project.Status.Dropped] = "dropped";
+`;
 
+export const serializeProjectFn = `${projectStatusMap}
 function serializeProject(project) {
   var ri = null;
   if (project.reviewInterval) {
@@ -105,7 +107,7 @@ function serializeProject(project) {
     plannedDate: project.plannedDate ? project.plannedDate.toISOString() : null,
     effectivePlannedDate: project.effectivePlannedDate ? project.effectivePlannedDate.toISOString() : null,
     completionDate: project.completionDate ? project.completionDate.toISOString() : null,
-    droppedDate: project.droppedDate ? project.droppedDate.toISOString() : null,
+    droppedDate: project.dropDate ? project.dropDate.toISOString() : null,
     added: project.task.added ? project.task.added.toISOString() : null,
     modified: project.task.modified ? project.task.modified.toISOString() : null,
     estimatedMinutes: project.estimatedMinutes,

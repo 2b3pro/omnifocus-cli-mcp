@@ -125,15 +125,15 @@ export class OmniFocusClient {
     return result;
   }
 
-  async search(queryOrArgs: string | SearchArgs, limit = 50): Promise<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus }>> {
+  async search(queryOrArgs: string | SearchArgs, limit = 50): Promise<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus | ProjectJSON["status"] }>> {
     const args: SearchArgs = typeof queryOrArgs === "string"
       ? { query: queryOrArgs, limit }
       : { limit, ...queryOrArgs };
     const cacheKey = `database:search:${JSON.stringify(args)}`;
-    const cached = this.cache.get<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus }>>(cacheKey);
+    const cached = this.cache.get<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus | ProjectJSON["status"] }>>(cacheKey);
     if (cached) return cached;
 
-    const result = await runOmniJSJson<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus }>>(buildSearchScript(args));
+    const result = await runOmniJSJson<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus | ProjectJSON["status"] }>>(buildSearchScript(args));
     this.cache.set(cacheKey, result, config.cacheTTL.database);
     return result;
   }

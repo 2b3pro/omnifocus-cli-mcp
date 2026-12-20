@@ -127,14 +127,14 @@ export const CLI_METADATA: Partial<Record<keyof OmniFocusClient, MethodMeta>> = 
       {
         name: "search",
         aliases: ["s"],
-        description: "Search active tasks by name, note, or filters (pass --all to include completed and dropped).",
+        description: "Search active tasks by name, note, or filters (pass --all to include completed and dropped). Plain text also matches projects, folders and tags; each result has a type.",
         category: "read",
         positional: [
           { name: "query", type: "string", required: false, description: "Search query" },
         ],
         flags: [
           { long: "limit", short: "l", type: "number", parser: "parseInt", default: 50, description: "Maximum results" },
-          { long: "all", short: "a", type: "boolean", description: "Include completed and dropped tasks" },
+          { long: "all", short: "a", type: "boolean", description: "Include completed and dropped tasks and projects" },
           { long: "project", short: "p", type: "string", description: "Filter by project" },
           { long: "tag", short: "t", type: "string", description: "Filter by tag" },
           { long: "flagged", short: "f", type: "boolean", description: "Only flagged tasks" },

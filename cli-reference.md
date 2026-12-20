@@ -65,7 +65,7 @@ List tasks for upcoming days.
 
 ### `of search`
 
-Search active tasks by name, note, or filters (pass --all to include completed and dropped).
+Search active tasks by name, note, or filters (pass --all to include completed and dropped). Plain text also matches projects, folders and tags; each result has a type.
 
 **Aliases:** `s`
 
@@ -76,7 +76,7 @@ Search active tasks by name, note, or filters (pass --all to include completed a
 **Options:**
 
 - `--limit`, `-l` (number): Maximum results
-- `--all`, `-a` (boolean): Include completed and dropped tasks
+- `--all`, `-a` (boolean): Include completed and dropped tasks and projects
 - `--project`, `-p` (string): Filter by project
 - `--tag`, `-t` (string): Filter by tag
 - `--flagged`, `-f` (boolean): Only flagged tasks

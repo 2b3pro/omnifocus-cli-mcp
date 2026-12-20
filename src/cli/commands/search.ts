@@ -7,11 +7,11 @@ import { parseCliDate, parseCsv } from "../dates-cli.js";
 export function registerSearchCommands(program: Command, client: OmniFocusClient) {
 
   program.command("search")
-    .description("Search active tasks by name, note, or filters (pass --all to include completed and dropped).")
+    .description("Search active tasks by name, note, or filters (pass --all to include completed and dropped). Plain text also matches projects, folders and tags; each result has a type.")
     .alias("s")
     .argument("[query]", "Search query")
     .option("-l, --limit <number>", "Maximum results", "50")
-    .option("-a, --all", "Include completed and dropped tasks")
+    .option("-a, --all", "Include completed and dropped tasks and projects")
     .option("-p, --project <string>", "Filter by project")
     .option("-t, --tag <string>", "Filter by tag")
     .option("-f, --flagged", "Only flagged tasks")

@@ -369,8 +369,8 @@ describe("CLI list/get/complete regression tests", () => {
       id: { primaryKey: name }, name: `foo ${name}`, note: "", taskStatus, flagged: false, tags: [], dueDate: null,
     }));
     const runScript = (args: any) => {
-      const fn = new Function("Task", "flattenedTasks", "flattenedProjects", "flattenedFolders", "flattenedTags", `return ${buildSearchScript(args)}`);
-      return JSON.parse(fn(Task, flattenedTasks, [], [], []));
+      const fn = new Function("Task", "Project", "flattenedTasks", "flattenedProjects", "flattenedFolders", "flattenedTags", `return ${buildSearchScript(args)}`);
+      return JSON.parse(fn(Task, { Status: {} }, flattenedTasks, [], [], []));
     };
 
     it("leaves out completed and dropped tasks by default", () => {
@@ -391,7 +391,7 @@ describe("CLI list/get/complete regression tests", () => {
       registerSearchCommands(program, { search } as any);
       const log = vi.spyOn(console, "log").mockImplementation(() => {});
       await program.parseAsync(["node", "of", "--json", "search", "foo"]);
-      expect(JSON.parse(log.mock.calls[0][0]).tasks).toEqual([{ id: "t1", name: "foo", status: "overdue" }]);
+      expect(JSON.parse(log.mock.calls[0][0]).tasks).toEqual([{ type: "task", id: "t1", name: "foo", status: "overdue" }]);
     });
 
     it("marks dropped and completed tasks in human output", async () => {
@@ -400,11 +400,51 @@ describe("CLI list/get/complete regression tests", () => {
         { type: "task", id: "t1", name: "open", status: "available" },
         { type: "task", id: "t2", name: "gone", status: "dropped" },
         { type: "task", id: "t3", name: "done", status: "completed" },
+        { type: "project", id: "p1", name: "proj", status: "active" },
+        { type: "project", id: "p2", name: "old proj", status: "done" },
       ]);
       registerSearchCommands(program, { search } as any);
       const log = vi.spyOn(console, "log").mockImplementation(() => {});
       await program.parseAsync(["node", "of", "search", "foo", "--all"]);
-      expect(log.mock.calls.slice(0, 3).map(c => c[0])).toEqual(["◯ open (t1)", "❌ gone (t2)", "✅ done (t3)"]);
+      expect(log.mock.calls.slice(0, 5).map(c => c[0])).toEqual(["◯ open (t1)", "❌ gone (t2)", "✅ done (t3)", "📁 proj (p1)", "✅ old proj (p2)"]);
+    });
+  });
+
+  // Bug 2026-12-20: plain text search returned dropped and done projects, unmarked,
+  // and every project twice: OmniFocus also lists each project's root task.
+  describe("search projects", () => {
+    const Task = {
+      Status: { Available: "A", Blocked: "B", Completed: "C", Dropped: "D", Next: "N", DueSoon: "S", Overdue: "O" },
+      RepetitionMethod: { Fixed: "F", StartAfterCompletion: "SC", DueAfterCompletion: "DC" },
+    };
+    const Project = { Status: { Active: "PA", OnHold: "PH", Done: "PD", Dropped: "PX" } };
+    const flattenedProjects = Object.entries(Project.Status).map(([name, status]) => ({ id: { primaryKey: name }, name: `foo ${name}`, note: "", status }));
+    const flattenedTasks = [
+      ...flattenedProjects.map((project) => ({ id: project.id, name: project.name, note: "", project, taskStatus: "A", flagged: true, tags: [], dueDate: null })),
+      { id: { primaryKey: "t1" }, name: "foo task", note: "", project: null, taskStatus: "A", flagged: true, tags: [], dueDate: null },
+    ];
+    const runScript = (args: any) => {
+      const fn = new Function("Task", "Project", "flattenedTasks", "flattenedProjects", "flattenedFolders", "flattenedTags", `return ${buildSearchScript(args)}`);
+      return JSON.parse(fn(Task, Project, flattenedTasks, flattenedProjects, [], []));
+    };
+
+    it("lists each open project once, with its type and status, and leaves out done and dropped ones", () => {
+      expect(runScript({ query: "foo" }).map((x: any) => [x.type, x.id, x.status])).toEqual([
+        ["task", "t1", "available"], ["project", "Active", "active"], ["project", "OnHold", "onHold"],
+      ]);
+    });
+    it("includes done and dropped projects with all, each marked", () => {
+      expect(runScript({ query: "foo", all: true }).filter((x: any) => x.type === "project").map((x: any) => x.status)).toEqual(["active", "onHold", "done", "dropped"]);
+    });
+    it("still returns a project's root task when a task filter is set", () => {
+      expect(runScript({ flagged: true, query: "foo Active" }).map((x: any) => x.id)).toEqual(["Active"]);
+    });
+    it("carries the type through to `of --json search`", async () => {
+      const program = makeProgram();
+      registerSearchCommands(program, { search: vi.fn().mockResolvedValue([{ type: "project", id: "p1", name: "foo", note: "", status: "onHold" }]) } as any);
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      await program.parseAsync(["node", "of", "--json", "search", "foo"]);
+      expect(JSON.parse(log.mock.calls[0][0]).tasks).toEqual([{ type: "project", id: "p1", name: "foo", status: "on hold" }]);
     });
   });
 
