@@ -31,7 +31,7 @@ export interface FlagSpec {
   type: "string" | "boolean" | "number" | "string[]" | "date";
   description: string;
   default?: unknown;
-  parser?: "parseCliDate" | "parseCsv" | "parseInt";
+  parser?: "parseCliDate" | "parseCliOffset" | "parseCsv" | "parseInt";
   /**
    * The client-API argument key this flag binds to. Defaults to `long`.
    * Use when the CLI flag name differs from the client method's field
@@ -290,10 +290,10 @@ export const CLI_METADATA: Partial<Record<keyof OmniFocusClient, MethodMeta>> = 
           { long: "name", type: "string", description: "Set task name" },
           { long: "note", short: "n", type: "string", description: "Set task note" },
           { long: "due", short: "d", type: "date", parser: "parseCliDate", argKey: "dueDate", description: "Set due date" },
-          { long: "due-by", type: "string", argKey: "dueBy", description: "Adjust due date relatively (+3d, -1w)" },
+          { long: "due-by", type: "string", parser: "parseCliOffset", argKey: "dueBy", description: "Adjust due date relatively (+3d, -1w)" },
           { long: "clear-due", type: "boolean", argKey: "dueDate", bindValue: null, description: "Clear the due date" },
           { long: "defer", type: "date", parser: "parseCliDate", argKey: "deferDate", description: "Set defer date" },
-          { long: "defer-by", type: "string", argKey: "deferBy", description: "Adjust defer date relatively" },
+          { long: "defer-by", type: "string", parser: "parseCliOffset", argKey: "deferBy", description: "Adjust defer date relatively" },
           { long: "clear-defer", type: "boolean", argKey: "deferDate", bindValue: null, description: "Clear the defer date" },
           { long: "planned", type: "date", parser: "parseCliDate", argKey: "plannedDate", description: "Set planned date" },
           { long: "clear-planned", type: "boolean", argKey: "plannedDate", bindValue: null, description: "Clear the planned date" },

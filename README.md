@@ -77,7 +77,9 @@ of --help
 
 ### Natural Dates
 
-The CLI supports natural date strings: `today`, `tomorrow`, `next week`, `+3d`, `+1w`, `+1m`.
+Date flags accept `today`, `tomorrow`, `yesterday`, `next week`, a weekday (`friday`, `fri`), an offset (`+3d`, `-2w`, `+1m`, `-1y`), `YYYY-MM-DD`, and a timestamp (`YYYY-MM-DDTHH:MM`). Any other form is an error.
+
+A date given without a time takes the default time OmniFocus uses for that field, read from your OmniFocus settings: `--due tomorrow` is due at your default due time, not at midnight. See [cli-reference.md](cli-reference.md#dates) for the full rules.
 
 ### Batch Add
 

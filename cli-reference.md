@@ -6,6 +6,28 @@ title: OmniFocus CLI-MCP Reference
 
 Auto-generated from CLI metadata.
 
+## Dates
+
+Every date flag accepts these forms. Anything else is an error (exit 64) and nothing is created or changed, also with `--dry-run`.
+
+| Form | Example | Meaning |
+|------|---------|---------|
+| Keyword | `today`, `tomorrow`, `yesterday`, `next week` | `next week` is seven days from today |
+| Weekday | `friday`, `fri`, `next friday` | The first such day after today; `next friday` means the same as `friday` |
+| Offset | `+3d`, `-2w`, `+1m`, `-1y` | Days, weeks, months or years from today |
+| Date | `2026-10-01` | That day in local time |
+| Timestamp | `2026-10-01T09:30`, `"2026-10-01 09:30"`, `2026-10-01T09:30:00-07:00` | Local time unless an offset or `Z` is given |
+
+A date given without a time of day takes one from the flag:
+
+| Flag | Time |
+|------|------|
+| `--due`, `--defer`, `--planned` | The default time OmniFocus uses for that field, read from your OmniFocus settings (factory defaults: due 5 p.m., defer midnight, planned 9 a.m.) |
+| `--due-before` | End of that day |
+| `--due-after` | Start of that day |
+| `--on` | Noon, or the current time if the day is today |
+| `--at` | End of that day; an offset such as `+2d` keeps the current time of day |
+
 ### `of summary`
 
 Show a summary of the database.

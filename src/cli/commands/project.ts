@@ -2,7 +2,7 @@
 import { Command } from "commander";
 import { OmniFocusClient } from "../../omnifocus/client.js";
 import { formatOutput } from "../output.js";
-import { parseCliDate, parseCsv } from "../dates-cli.js";
+import { parseCliDate, parseCliOffset, parseCsv } from "../dates-cli.js";
 
 export function registerProjectCommands(program: Command, client: OmniFocusClient) {
   const project = program.command("project").alias("proj").description("project commands");
@@ -38,7 +38,7 @@ export function registerProjectCommands(program: Command, client: OmniFocusClien
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
-          clientArgs[__k] = parseCliDate(clientArgs[__k]);
+          clientArgs[__k] = await parseCliDate(clientArgs[__k], /Before$/.test(__k) ? "before" : /After$/.test(__k) ? "after" : undefined);
         }
       }
 
@@ -48,11 +48,11 @@ export function registerProjectCommands(program: Command, client: OmniFocusClien
       // Map flags
       if (options.name !== undefined) clientArgs["name"] = options.name;
       if (options.note !== undefined) clientArgs["note"] = options.note;
-      if (options.due) clientArgs["dueDate"] = parseCliDate(options.due);
-      if (options.defer) clientArgs["deferDate"] = parseCliDate(options.defer);
+      if (options.due) clientArgs["dueDate"] = await parseCliDate(options.due, "due");
+      if (options.defer) clientArgs["deferDate"] = await parseCliDate(options.defer, "defer");
       if (options.clearDue !== undefined) clientArgs["dueDate"] = null;
       if (options.clearDefer !== undefined) clientArgs["deferDate"] = null;
-      if (options.planned) clientArgs["plannedDate"] = parseCliDate(options.planned);
+      if (options.planned) clientArgs["plannedDate"] = await parseCliDate(options.planned, "planned");
       if (options.clearPlanned !== undefined) clientArgs["plannedDate"] = null;
       if (options.flag !== undefined) clientArgs["flagged"] = true;
       if (options.unflag !== undefined) clientArgs["flagged"] = false;
@@ -84,7 +84,7 @@ export function registerProjectCommands(program: Command, client: OmniFocusClien
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
-          clientArgs[__k] = parseCliDate(clientArgs[__k]);
+          clientArgs[__k] = await parseCliDate(clientArgs[__k], /Before$/.test(__k) ? "before" : /After$/.test(__k) ? "after" : undefined);
         }
       }
 
@@ -115,7 +115,7 @@ export function registerProjectCommands(program: Command, client: OmniFocusClien
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
-          clientArgs[__k] = parseCliDate(clientArgs[__k]);
+          clientArgs[__k] = await parseCliDate(clientArgs[__k], /Before$/.test(__k) ? "before" : /After$/.test(__k) ? "after" : undefined);
         }
       }
 
@@ -147,7 +147,7 @@ export function registerProjectCommands(program: Command, client: OmniFocusClien
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
-          clientArgs[__k] = parseCliDate(clientArgs[__k]);
+          clientArgs[__k] = await parseCliDate(clientArgs[__k], /Before$/.test(__k) ? "before" : /After$/.test(__k) ? "after" : undefined);
         }
       }
 
@@ -179,7 +179,7 @@ export function registerProjectCommands(program: Command, client: OmniFocusClien
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
-          clientArgs[__k] = parseCliDate(clientArgs[__k]);
+          clientArgs[__k] = await parseCliDate(clientArgs[__k], /Before$/.test(__k) ? "before" : /After$/.test(__k) ? "after" : undefined);
         }
       }
 
@@ -210,7 +210,7 @@ export function registerProjectCommands(program: Command, client: OmniFocusClien
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
-          clientArgs[__k] = parseCliDate(clientArgs[__k]);
+          clientArgs[__k] = await parseCliDate(clientArgs[__k], /Before$/.test(__k) ? "before" : /After$/.test(__k) ? "after" : undefined);
         }
       }
 

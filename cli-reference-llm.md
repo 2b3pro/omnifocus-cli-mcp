@@ -9,7 +9,8 @@ format: compact
 `--json` `--pretty` `-q/--quiet` `--dry-run` `--no-preflight` `-l/--limit N`
 
 ## Dates
-`today` `tomorrow` `+3d` `+1w` `next week` `YYYY-MM-DD`
+`today` `tomorrow` `yesterday` `next week` `friday`/`fri` `+3d` `-2w` `+1m` `YYYY-MM-DD` `YYYY-MM-DDTHH:MM`
+No time given: due/defer/planned take your OmniFocus default time for that field; `--due-before` runs to the end of the day, `--due-after` starts it; `--on` is noon (now if today). A weekday is the first such day after today. Any other form is an error (exit 64), also with `--dry-run`.
 
 ---
 

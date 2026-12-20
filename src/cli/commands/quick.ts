@@ -2,7 +2,7 @@
 import { Command } from "commander";
 import { OmniFocusClient } from "../../omnifocus/client.js";
 import { formatOutput } from "../output.js";
-import { parseCliDate, parseCsv } from "../dates-cli.js";
+import { parseCliDate, parseCliOffset, parseCsv } from "../dates-cli.js";
 
 export function registerQuickCommands(program: Command, client: OmniFocusClient) {
 
@@ -24,7 +24,7 @@ export function registerQuickCommands(program: Command, client: OmniFocusClient)
       // Resolve relative-date bindArgs (e.g. dueBefore: "today") at runtime.
       for (const __k of Object.keys(clientArgs)) {
         if (typeof clientArgs[__k] === "string" && /^(today|tomorrow|next week|[+-]\d+[dwmy])$/.test(clientArgs[__k])) {
-          clientArgs[__k] = parseCliDate(clientArgs[__k]);
+          clientArgs[__k] = await parseCliDate(clientArgs[__k], /Before$/.test(__k) ? "before" : /After$/.test(__k) ? "after" : undefined);
         }
       }
 
@@ -32,7 +32,7 @@ export function registerQuickCommands(program: Command, client: OmniFocusClient)
       clientArgs["name"] = positionalArgs[0];
 
       // Map flags
-      if (options.due) clientArgs["dueDate"] = parseCliDate(options.due);
+      if (options.due) clientArgs["dueDate"] = await parseCliDate(options.due, "due");
       if (options.flagged !== undefined) clientArgs["flagged"] = options.flagged;
 
       
