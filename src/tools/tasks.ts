@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { DESTRUCTIVE, READ_ONLY, WRITE } from "./annotations.js";
 
 const repetitionRuleSchema = z.object({
   ruleString: z.string().describe("ICS RRULE string e.g. 'FREQ=WEEKLY;INTERVAL=1'"),
@@ -48,6 +49,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       limit: z.number().min(1).max(1000).optional().describe("Maximum results (default 100)"),
       offset: z.number().min(0).optional().describe("Skip this many results"),
     },
+    READ_ONLY,
     async (args) => {
       try {
         const tasks = await client.listTasks(args);
@@ -67,6 +69,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       includeChildren: z.boolean().optional().describe("Include subtask tree (default false)"),
       maxDepth: z.number().min(0).optional().describe("Max subtask depth (0 = unlimited)"),
     },
+    READ_ONLY,
     async (args) => {
       try {
         const task = await client.getTask(args);
@@ -95,6 +98,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       tags: z.array(z.string()).optional().describe("Tag names to apply (created if they don't exist)"),
       repetitionRule: repetitionRuleSchema,
     },
+    WRITE,
     async (args) => {
       try {
         const task = await client.createTask(args);
@@ -125,6 +129,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
         method: z.enum(["fixed", "startAfterCompletion", "dueAfterCompletion"]).describe("Repetition method"),
       }).nullable().optional().describe("Repetition rule or null to clear"),
     },
+    WRITE,
     async (args) => {
       try {
         const task = await client.updateTask(args);
@@ -143,6 +148,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       id: z.string().describe("The task ID to complete"),
       completionDate: z.string().optional().describe("Backdate the completion to this ISO 8601 date instead of now"),
     },
+    WRITE,
     async ({ id, completionDate }) => {
       try {
         const task = await client.completeTask(id, completionDate);
@@ -160,6 +166,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     {
       id: z.string().describe("The task ID to uncomplete"),
     },
+    WRITE,
     async ({ id }) => {
       try {
         const task = await client.uncompleteTask(id);
@@ -178,6 +185,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       id: z.string().describe("The task ID to drop"),
       allOccurrences: z.boolean().optional().describe("Repeating tasks: drop every occurrence and end the series (default false)"),
     },
+    WRITE,
     async (args) => {
       try {
         const task = await client.dropTask(args);
@@ -195,6 +203,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     {
       id: z.string().describe("The task ID to delete"),
     },
+    DESTRUCTIVE,
     async ({ id }) => {
       try {
         const result = await client.deleteTask(id);
@@ -215,6 +224,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       projectName: z.string().optional().describe("Destination project name"),
       parentTaskId: z.string().optional().describe("Destination parent task ID (for subtasks)"),
     },
+    WRITE,
     async (args) => {
       try {
         const tasks = await client.moveTasks(args);
@@ -234,6 +244,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       projectId: z.string().optional().describe("Destination project ID"),
       projectName: z.string().optional().describe("Destination project name"),
     },
+    WRITE,
     async (args) => {
       try {
         const tasks = await client.duplicateTasks(args);
@@ -253,6 +264,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       tagNames: z.array(z.string()).describe("Tag names to set/add/remove"),
       mode: z.enum(["replace", "add", "remove"]).describe("How to modify tags: replace all, add to existing, or remove specific tags"),
     },
+    WRITE,
     async (args) => {
       try {
         const task = await client.setTaskTags(args);
@@ -273,6 +285,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       absoluteDate: z.string().optional().describe("For 'absolute' type: ISO 8601 date for notification"),
       relativeOffset: z.number().optional().describe("For relative types: offset in seconds (negative = before)"),
     },
+    WRITE,
     async (args) => {
       try {
         const task = await client.addTaskNotification(args);
@@ -288,6 +301,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     "get_inbox_tasks",
     "Get all tasks currently in the OmniFocus inbox (not yet assigned to a project)",
     {},
+    READ_ONLY,
     async () => {
       try {
         const tasks = await client.listTasks({ inInbox: true, taskStatus: "available" });
@@ -303,6 +317,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     "get_flagged_tasks",
     "Get all available flagged tasks",
     {},
+    READ_ONLY,
     async () => {
       try {
         const tasks = await client.listTasks({ flagged: true, taskStatus: "available" });
@@ -318,6 +333,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     "get_today_completed_tasks",
     "Get all tasks completed today",
     {},
+    READ_ONLY,
     async () => {
       try {
         const tasks = await client.getTodayCompletedTasks();
@@ -336,6 +352,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       taskId: z.string().describe("The task ID"),
       text: z.string().describe("Text to append to the note"),
     },
+    WRITE,
     async ({ taskId, text }) => {
       try {
         const task = await client.appendTaskNote(taskId, text);
@@ -356,6 +373,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       projectName: z.string().optional().describe("Project name to add tasks to"),
       parentTaskId: z.string().optional().describe("Parent task ID for subtasks"),
     },
+    WRITE,
     async (args) => {
       try {
         const tasks = await client.batchCreateTasks(args);
@@ -373,6 +391,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     {
       taskId: z.string().describe("The task ID"),
     },
+    READ_ONLY,
     async ({ taskId }) => {
       try {
         const notifications = await client.listTaskNotifications(taskId);
@@ -391,6 +410,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       taskId: z.string().describe("The task ID"),
       notificationId: z.string().describe("The notification ID to remove"),
     },
+    WRITE,
     async ({ taskId, notificationId }) => {
       try {
         const result = await client.removeTaskNotification(taskId, notificationId);
@@ -408,6 +428,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     {
       taskId: z.string().describe("The task ID to convert"),
     },
+    WRITE,
     async ({ taskId }) => {
       try {
         const project = await client.convertTaskToProject(taskId);
@@ -425,6 +446,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     {
       taskIds: z.array(z.string()).min(1).describe("Array of task IDs to delete"),
     },
+    DESTRUCTIVE,
     async (args) => {
       try {
         const results = await client.batchDeleteTasks(args);
@@ -442,6 +464,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     {
       taskIds: z.array(z.string()).min(1).describe("Array of task IDs to complete"),
     },
+    WRITE,
     async (args) => {
       try {
         const results = await client.batchCompleteTasks(args);
@@ -474,6 +497,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       search: z.string().optional().describe("Full-text search in task name and note"),
       taskStatus: z.enum(["available", "remaining", "completed", "dropped"]).optional().describe("Filter by task status"),
     },
+    READ_ONLY,
     async (args) => {
       try {
         const result = await client.getTaskCount(args);

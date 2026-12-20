@@ -151,7 +151,7 @@ export const CLI_METADATA: Partial<Record<keyof OmniFocusClient, MethodMeta>> = 
       {
         name: "list projects",
         aliases: ["ls p"],
-        description: "List all active projects.",
+        description: "List all active projects. A project in a dropped folder counts as dropped, as in OmniFocus.",
         category: "read",
         flags: [
           { long: "folder", short: "f", type: "string", description: "Filter by folder name or ID" },

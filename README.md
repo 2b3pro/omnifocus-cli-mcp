@@ -216,6 +216,8 @@ This fork expands the original MCP server into a comprehensive toolkit for OmniF
 - **Indented Outline Support:** Batch-create complex project/task hierarchies from simple indented text via `of add batch`.
 - **Natural Date Parsing:** Support for `+3d`, `next week`, `tomorrow`, etc., directly in the terminal.
 - **Expanded Client API:** New support for full database sync, Forecast views, and the macOS Quick Entry panel.
+- **Dropped Folders Respected:** A project inside a dropped folder is treated as dropped, as OmniFocus itself does: it leaves active and on-hold lists, the review queue, search and summary counts. Each project reports its own `status` plus `effectiveStatus` and `effectivelyDropped`. (After upstream PR #1 by agentheath.)
+- **MCP Tool Annotations:** Every tool declares `readOnlyHint`, `destructiveHint` and `openWorldHint`, so a client can approve reads freely and warn before permanent deletes. (After upstream PR #3 by ahawkins318.)
 - **Unified `query_omnifocus` Tool:** A single MCP read tool for tasks or projects with composable filters, plus `summary` (counts only) and `fields` (projection) modes to keep AI context small.
 - **Rich MCP Resources:** Read `inbox`, `today`, `flagged`, plus `project/{idOrName}` and `perspective/{name}` templates directly — no tool call required — and server-level usage instructions for AI clients.
 - **Multi-Flag Editing & Filtered Search:** `of modify` applies any combination of fields in one call (tags replace/add/remove, relative/clear dates, project move); `of search` supports project/tag/flagged/available/due filters.

@@ -78,15 +78,32 @@ function serializeTaskWithChildren(task, depth, maxDepth) {
   return result;
 }`;
 
-export const projectStatusMap = `
+export const projectStatusFns = `
 var _projectStatusMap = {};
 _projectStatusMap[Project.Status.Active] = "active";
 _projectStatusMap[Project.Status.OnHold] = "onHold";
 _projectStatusMap[Project.Status.Done] = "done";
 _projectStatusMap[Project.Status.Dropped] = "dropped";
+
+// OmniFocus hides a project whose folder, or any folder above it, is dropped.
+// The project keeps its own status (its tasks do report Dropped), so a filter
+// on project.status alone lists it as live. A completed project stays completed.
+function projectIsEffectivelyDropped(project) {
+  if (project.status === Project.Status.Dropped) return true;
+  if (project.status === Project.Status.Done) return false;
+  for (var folder = project.parentFolder; folder; folder = folder.parent) {
+    if (folder.status === Folder.Status.Dropped) return true;
+  }
+  return false;
+}
+
+function projectEffectiveStatus(project) {
+  if (projectIsEffectivelyDropped(project)) return "dropped";
+  return _projectStatusMap[project.status] || "active";
+}
 `;
 
-export const serializeProjectFn = `${projectStatusMap}
+export const serializeProjectFn = `${projectStatusFns}
 function serializeProject(project) {
   var ri = null;
   if (project.reviewInterval) {
@@ -100,6 +117,8 @@ function serializeProject(project) {
     note: project.note,
     url: "omnifocus:///task/" + project.id.primaryKey,
     status: _projectStatusMap[project.status] || "active",
+    effectiveStatus: projectEffectiveStatus(project),
+    effectivelyDropped: projectIsEffectivelyDropped(project),
     flagged: project.flagged,
     completed: project.status === Project.Status.Done,
     deferDate: project.deferDate ? project.deferDate.toISOString() : null,

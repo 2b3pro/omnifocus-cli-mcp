@@ -1,10 +1,11 @@
-import { serializeTaskFn, serializeTaskWithChildrenFn, serializeProjectFn, serializeFolderFn, serializeFolderWithChildrenFn, serializeTagFn, serializeTagWithChildrenFn, serializePerspectiveFn, projectStatusMap } from "../serializers.js";
+import { serializeTaskFn, serializeTaskWithChildrenFn, serializeProjectFn, serializeFolderFn, serializeFolderWithChildrenFn, serializeTagFn, serializeTagWithChildrenFn, serializePerspectiveFn, projectStatusFns } from "../serializers.js";
 import type { DumpDatabaseArgs, SearchArgs } from "../../types/omnifocus.js";
 
 export function buildDatabaseSummaryScript(): string {
   return `(() => {
+  ${projectStatusFns}
   var inboxItems = inbox.filter(function(t) { return t.taskStatus === Task.Status.Available; });
-  var projects = flattenedProjects.filter(function(p) { return p.status === Project.Status.Active; });
+  var projects = flattenedProjects.filter(function(p) { return projectEffectiveStatus(p) === "active"; });
   var tagsList = flattenedTags;
   var folders = flattenedFolders;
 
@@ -101,13 +102,13 @@ export function buildSearchScript(queryOrArgs: string | SearchArgs, limit = 50):
 
   // Projects/folders/tags are only included for plain text search (no task filters).
   if (!hasTaskFilter) {
-    ${projectStatusMap}
+    ${projectStatusFns}
     var projects = flattenedProjects;
     for (var i = 0; i < projects.length && results.length < limit; i++) {
       var p = projects[i];
-      if (!args.all && (p.status === Project.Status.Done || p.status === Project.Status.Dropped)) continue;
+      if (!args.all && (p.status === Project.Status.Done || projectIsEffectivelyDropped(p))) continue;
       if (p.name.toLowerCase().indexOf(query) !== -1 || (p.note || "").toLowerCase().indexOf(query) !== -1) {
-        results.push({ type: "project", id: p.id.primaryKey, name: p.name, note: (p.note || "").substring(0, 200), status: _projectStatusMap[p.status] || "unknown" });
+        results.push({ type: "project", id: p.id.primaryKey, name: p.name, note: (p.note || "").substring(0, 200), status: projectEffectiveStatus(p) });
       }
     }
 
@@ -167,7 +168,7 @@ export function buildDumpDatabaseScript(args: DumpDatabaseArgs = {}): string {
   // Projects
   var projects = flattenedProjects.slice();
   if (!includeCompleted) {
-    projects = projects.filter(function(p) { return p.status !== Project.Status.Done && p.status !== Project.Status.Dropped; });
+    projects = projects.filter(function(p) { return p.status !== Project.Status.Done && !projectIsEffectivelyDropped(p); });
   }
   var projectsSerialized = projects.map(serializeProject);
 
@@ -201,7 +202,7 @@ export function buildDumpDatabaseScript(args: DumpDatabaseArgs = {}): string {
 
   var summary = {
     inboxCount: inbox.filter(function(t) { return t.taskStatus === Task.Status.Available; }).length,
-    projectCount: flattenedProjects.filter(function(p) { return p.status === Project.Status.Active; }).length,
+    projectCount: flattenedProjects.filter(function(p) { return projectEffectiveStatus(p) === "active"; }).length,
     tagCount: flattenedTags.length,
     folderCount: flattenedFolders.length,
     availableTaskCount: available.length,

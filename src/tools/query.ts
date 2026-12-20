@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { READ_ONLY } from "./annotations.js";
 import type { ListTasksArgs, ListProjectsArgs } from "../types/omnifocus.js";
 
 /** Keep only the requested fields from each record. Empty/omitted → full record. */
@@ -50,6 +51,7 @@ export function registerQueryTools(server: McpServer, client: OmniFocusClient): 
       summary: z.boolean().optional().describe("Return only { entity, count } — no item data"),
       fields: z.array(z.string()).optional().describe("Project each result to only these field names"),
     },
+    READ_ONLY,
     async (args) => {
       try {
         const { entity = "tasks", summary, fields, limit } = args;

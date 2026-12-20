@@ -279,6 +279,20 @@ describe("CLI list/get/complete regression tests", () => {
       expect((await run("--all")).status).toBeNull();
       expect((await run("-a", "--on-hold")).status).toBeNull();
     });
+    it("shows a project in a dropped folder as dropped", async () => {
+      const program = makeProgram();
+      const listProjects = vi.fn().mockResolvedValue([
+        { id: "p1", name: "Hidden", status: "active", effectiveStatus: "dropped" },
+        { id: "p2", name: "Paused", status: "onHold", effectiveStatus: "onHold" },
+      ]);
+      registerListCommands(program, { listProjects } as any);
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+
+      await program.parseAsync(["node", "of", "--json", "list", "projects", "--all"]);
+
+      const printed = JSON.parse(log.mock.calls[0][0]);
+      expect(printed.projects.map((p: any) => p.status)).toEqual(["dropped", "on hold"]);
+    });
     it("-f passes the folder through", async () => {
       expect(await run("-f", "eJnY2Hem8oR")).toEqual(expect.objectContaining({ folder: "eJnY2Hem8oR", status: "active" }));
     });
@@ -288,7 +302,7 @@ describe("CLI list/get/complete regression tests", () => {
       const Task = { Status: { Available: "av", Blocked: "bl" } };
       const fam = { id: { primaryKey: "fam1" }, name: "1—Family" };
       const work = { id: { primaryKey: "work1" }, name: "Work" };
-      const Folder = { byIdentifier: (id: string) => [fam, work].find(f => f.id.primaryKey === id) ?? null };
+      const Folder = { Status: { Dropped: "fx" }, byIdentifier: (id: string) => [fam, work].find(f => f.id.primaryKey === id) ?? null };
       const mk = (id: string, status: string, parentFolder: any) => ({
         id: { primaryKey: id }, name: id, note: "", status, parentFolder, flagged: false,
         task: { added: null, modified: null, tags: [] }, flattenedTasks: [],

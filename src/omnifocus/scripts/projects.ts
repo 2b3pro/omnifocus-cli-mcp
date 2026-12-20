@@ -12,9 +12,9 @@ export function buildListProjectsScript(args: ListProjectsArgs): string {
 
   // Filter by status: one status, or several (CLI --on-hold sends ["active", "onHold"])
   if (args.status) {
-    var statusByName = { active: Project.Status.Active, onHold: Project.Status.OnHold, done: Project.Status.Done, dropped: Project.Status.Dropped };
-    var wanted = [].concat(args.status).map(function(s) { return statusByName[s]; });
-    projects = projects.filter(function(p) { return wanted.indexOf(p.status) !== -1; });
+    // By effective status, so a project in a dropped folder counts as dropped.
+    var wanted = [].concat(args.status);
+    projects = projects.filter(function(p) { return wanted.indexOf(projectEffectiveStatus(p)) !== -1; });
   }
 
   // Filter by folder: CLI --folder takes an id or a name, resolved like create/move
@@ -264,7 +264,9 @@ export function buildGetReviewQueueScript(): string {
   var now = new Date();
   // OmniFocus's own Review perspective treats Active and OnHold projects as reviewable.
   var projects = flattenedProjects.filter(function(p) {
-    return (p.status === Project.Status.Active || p.status === Project.Status.OnHold) && p.nextReviewDate && p.nextReviewDate <= now;
+    return (p.status === Project.Status.Active || p.status === Project.Status.OnHold)
+      && !projectIsEffectivelyDropped(p)
+      && p.nextReviewDate && p.nextReviewDate <= now;
   });
 
   return JSON.stringify(projects.map(serializeProject));

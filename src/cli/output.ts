@@ -109,7 +109,8 @@ function transformProject(p: any, opts: any) {
     id: p.id,
     name: p.name,
     note: p.note,
-    status: transformProjectStatus(p.status),
+    // What OmniFocus shows: a project in a dropped folder is dropped.
+    status: transformProjectStatus(p.effectiveStatus ?? p.status),
     completed: p.completed,
     flagged: p.flagged,
     sequential: p.sequential,

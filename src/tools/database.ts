@@ -2,12 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { READ_ONLY, WRITE } from "./annotations.js";
 
 export function registerDatabaseTools(server: McpServer, client: OmniFocusClient): void {
   server.tool(
     "get_database_summary",
     "Get a summary of the OmniFocus database including counts of inbox items, projects, tags, folders, available/due-soon/overdue/flagged tasks",
     {},
+    READ_ONLY,
     async () => {
       try {
         const summary = await client.getDatabaseSummary();
@@ -39,6 +41,7 @@ export function registerDatabaseTools(server: McpServer, client: OmniFocusClient
       dueBefore: z.string().optional().describe("Only tasks due on/before this ISO date"),
       dueAfter: z.string().optional().describe("Only tasks due on/after this ISO date"),
     },
+    READ_ONLY,
     async (args) => {
       try {
         const results = await client.search(args);
@@ -60,6 +63,7 @@ export function registerDatabaseTools(server: McpServer, client: OmniFocusClient
       maxDepth: z.number().min(0).optional().describe("Max depth for subtask hierarchy (0 = unlimited, default 0)"),
       hideRecurringDuplicates: z.boolean().optional().describe("Hide future instances of recurring tasks (default false)"),
     },
+    READ_ONLY,
     async (args) => {
       try {
         const dump = await client.dumpDatabase(args);
@@ -77,6 +81,7 @@ export function registerDatabaseTools(server: McpServer, client: OmniFocusClient
     "save_database",
     "Explicitly save the OmniFocus database to disk",
     {},
+    WRITE,
     async () => {
       try {
         const result = await client.saveDatabase();

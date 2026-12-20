@@ -151,7 +151,7 @@ export function registerListCommands(program: Command, client: OmniFocusClient) 
     });
 
   list.command("projects")
-    .description("List all active projects.")
+    .description("List all active projects. A project in a dropped folder counts as dropped, as in OmniFocus.")
     .alias("p")
     .option("-f, --folder <string>", "Filter by folder name or ID")
     .option("-l, --limit <number>", "Maximum results", "100")

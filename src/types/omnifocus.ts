@@ -65,7 +65,11 @@ export interface ProjectJSON {
   name: string;
   note: string;
   url: string;
+  /** The project's own status. */
   status: "active" | "onHold" | "done" | "dropped";
+  /** "dropped" also for a project hidden by a dropped folder above it. */
+  effectiveStatus: "active" | "onHold" | "done" | "dropped";
+  effectivelyDropped: boolean;
   flagged: boolean;
   completed: boolean;
   deferDate: string | null;

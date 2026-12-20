@@ -108,7 +108,7 @@ Search active tasks by name, note, or filters (pass --all to include completed a
 
 ### `of list projects`
 
-List all active projects.
+List all active projects. A project in a dropped folder counts as dropped, as in OmniFocus.
 
 **Aliases:** `ls p`
 
