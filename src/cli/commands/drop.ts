@@ -7,8 +7,9 @@ import { parseCliDate, parseCsv } from "../dates-cli.js";
 export function registerDropCommands(program: Command, client: OmniFocusClient) {
 
   program.command("drop")
-    .description("Drop task(s).")
+    .description("Drop task(s). A repeating task moves to its next occurrence unless --all-occurrences is given.")
     .argument("<ids...>", "Task IDs")
+    .option("--all-occurrences", "Repeating tasks: drop every occurrence and end the series")
     .action(async (...args) => {
       const options = args[args.length - 2];
       const command = args[args.length - 1];
@@ -29,7 +30,7 @@ export function registerDropCommands(program: Command, client: OmniFocusClient) 
       clientArgs["ids"] = positionalArgs[0];
 
       // Map flags
-      
+      if (options.allOccurrences !== undefined) clientArgs["allOccurrences"] = options.allOccurrences;
 
       
       const ids = clientArgs["ids"];
@@ -39,7 +40,8 @@ export function registerDropCommands(program: Command, client: OmniFocusClient) 
         delete (singleArgs as any)["ids"];
         results.push(await (client as any).dropTask(singleArgs));
       }
-      const result = results.length === 1 ? results[0] : { success: true, message: `Processed ${results.length} items` };
+      const notices = results.map((r: any) => r?.notice).filter(Boolean);
+      const result = results.length === 1 ? results[0] : { success: true, message: `Processed ${results.length} items`, notice: notices.length ? notices.join("\n") : undefined };
       
       formatOutput(result, { ...program.opts(), ...options }, "message");
     });

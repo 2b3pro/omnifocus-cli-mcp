@@ -173,13 +173,14 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
 
   server.tool(
     "drop_task",
-    "Mark a task as dropped (cancelled)",
+    "Mark a task as dropped (cancelled). A repeating task moves to its next occurrence and stays open (rolledToNext: true) unless allOccurrences is set.",
     {
       id: z.string().describe("The task ID to drop"),
+      allOccurrences: z.boolean().optional().describe("Repeating tasks: drop every occurrence and end the series (default false)"),
     },
-    async ({ id }) => {
+    async (args) => {
       try {
-        const task = await client.dropTask(id);
+        const task = await client.dropTask(args);
         return { content: [{ type: "text" as const, text: JSON.stringify(task, null, 2) }] };
       } catch (error) {
         const { message } = formatMcpError(error);

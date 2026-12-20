@@ -41,7 +41,8 @@ export function registerCompleteCommands(program: Command, client: OmniFocusClie
         delete (singleArgs as any)["ids"];
         results.push(await (client as any).completeTask(singleArgs));
       }
-      const result = results.length === 1 ? results[0] : { success: true, message: `Processed ${results.length} items` };
+      const notices = results.map((r: any) => r?.notice).filter(Boolean);
+      const result = results.length === 1 ? results[0] : { success: true, message: `Processed ${results.length} items`, notice: notices.length ? notices.join("\n") : undefined };
       
       formatOutput(result, { ...program.opts(), ...options }, "message");
     });

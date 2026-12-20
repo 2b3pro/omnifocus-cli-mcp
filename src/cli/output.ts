@@ -70,7 +70,7 @@ function wrapInV1Schema(result: any, opts: GlobalOpts, outputShape: string): any
     case "tag":
       return { ...base, tag: transformTag(result, { ...opts, full: true }) };
     case "message":
-      return { ...base, message: result.message || result, id: result.id, name: result.name };
+      return { ...base, message: result.message || result, id: result.id, name: result.name, notice: result.notice };
     default:
       return { ...base, data: result };
   }
@@ -83,6 +83,7 @@ function transformTask(t: any, opts: any) {
     dueDate: t.dueDate,
     flagged: t.flagged,
     completed: t.completed,
+    status: t.status,
   };
   
   if (opts.full) {
@@ -91,7 +92,6 @@ function transformTask(t: any, opts: any) {
       note: t.note,
       deferDate: t.deferDate,
       plannedDate: t.plannedDate,
-      status: t.status,
       completionDate: t.completionDate,
       estimatedMinutes: t.estimatedMinutes,
       inInbox: t.inInbox,
@@ -197,6 +197,7 @@ function emitHuman(wrapped: any, outputShape: string) {
   // Simple human output for now, v1 parity uses emoji and tables but this is secondary
   if (wrapped.message) {
     console.log(wrapped.message);
+    if (wrapped.notice) console.log(wrapped.notice);
     return;
   }
 
@@ -233,7 +234,9 @@ function emitHuman(wrapped: any, outputShape: string) {
 
 function getIcon(outputShape: string, item: any): string {
   switch (outputShape) {
-    case "task[]": return item.completed ? "✅" : (item.flagged ? "🚩" : "◯");
+    case "task[]":
+      if (item.status === "dropped") return "❌";
+      return item.completed || item.status === "completed" ? "✅" : (item.flagged ? "🚩" : "◯");
     case "project[]": return "📁";
     case "folder[]": return "📂";
     case "tag[]": return "🏷️";

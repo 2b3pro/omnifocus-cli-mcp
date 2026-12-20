@@ -39,7 +39,8 @@ export function registerFlagCommands(program: Command, client: OmniFocusClient) 
         delete (singleArgs as any)["ids"];
         results.push(await (client as any).updateTask(singleArgs));
       }
-      const result = results.length === 1 ? results[0] : { success: true, message: `Processed ${results.length} items` };
+      const notices = results.map((r: any) => r?.notice).filter(Boolean);
+      const result = results.length === 1 ? results[0] : { success: true, message: `Processed ${results.length} items`, notice: notices.length ? notices.join("\n") : undefined };
       
       formatOutput(result, { ...program.opts(), ...options }, "message");
     });

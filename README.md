@@ -58,9 +58,10 @@ of --help
 - **Add Task:** `of add "Buy milk" --due today --planned +2d --flagged`
 - **Modify Task:** `of modify <id> --tags work,urgent --due tomorrow -f` (combine any number of flags; also `--add-tag`/`--remove-tag`, `--due-by +3d`, `--clear-due`, `--project`)
 - **Complete Task:** `of complete <id>` (alias: `of done <id>`; `--on -2d` backdates the completion)
+- **Drop Task:** `of drop <id>` (a repeating task moves to its next occurrence and the output says so; `--all-occurrences` ends the series)
 - **Tasks by Tag:** `of tag tasks NOVA` — or multiple in one call: `of tag tasks "NOVA,HITL"` (union by default; `--match all` for intersection, `--full` to include each task's tags)
 - **Notifications:** `of notify add <taskId> --at "2026-10-05 09:00"` or `--before-due 1h30m`; `of notify list <taskId>`; `of notify modify <taskId> <notificationId> --before-due 2d`; `of notify remove <taskId> <notificationId>`
-- **Search:** `of search "report"` — or filter: `of search --tag waiting --project "Q3 Launch" --flagged`
+- **Search:** `of search "report"` — or filter: `of search --tag waiting --project "Q3 Launch" --flagged` (active only by default; pass `--all` to include completed/dropped; each task carries its `status`)
 - **Projects:** `of list projects` (active only by default; `--on-hold` adds on-hold, `--all` includes everything; `-f <folder>` filters by folder name or ID)
 - **Flagged:** `of list flagged` (active only by default; pass `--all` to include completed/dropped)
 - **Today:** `of list today`
@@ -255,7 +256,7 @@ The CLI is currently the authoritative layer for advanced macOS scripting and te
 | `update_task` | Update task properties (name, note, due/defer/planned dates, flags, recurrence) |
 | `complete_task` | Mark a task as completed; pass `completionDate` to backdate it |
 | `uncomplete_task` | Re-open a completed task |
-| `drop_task` | Mark a task as dropped (cancelled) |
+| `drop_task` | Mark a task as dropped (cancelled). A repeating task moves to its next occurrence and stays open (`rolledToNext: true`) unless `allOccurrences` is set |
 | `delete_task` | Permanently delete a task |
 | `move_tasks` | Move tasks to a different project, parent task, or inbox |
 | `duplicate_tasks` | Duplicate tasks, optionally into a different project |
@@ -322,7 +323,7 @@ The CLI is currently the authoritative layer for advanced macOS scripting and te
 |------|-------------|
 | `query_omnifocus` | Unified read query for tasks or projects with composable filters (incl. `tagNames`/`tagNamesAny`); supports `summary` (count only) and `fields` (projection) to minimize context. Prefer over `dump_database` for targeted lookups |
 | `get_database_summary` | Get counts of inbox items, projects, tags, folders, and task statistics |
-| `search` | Search across all items (tasks, projects, folders, tags) by name or note. Add task filters — `project`, `tag`, `tagNames`/`tagNamesAny`, `flagged`, `available`, due range — to restrict to matching tasks (query optional when filtering) |
+| `search` | Search across all items (tasks, projects, folders, tags) by name or note. Add task filters — `project`, `tag`, `tagNames`/`tagNamesAny`, `flagged`, `available`, due range — to restrict to matching tasks (query optional when filtering). Completed and dropped tasks are left out unless `all` is set; each task carries its `status` |
 | `dump_database` | Dump the entire database in a single call |
 | `save_database` | Explicitly save the database to disk |
 

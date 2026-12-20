@@ -797,7 +797,7 @@ await test("batch_create + convert_task_to_project", async () => {
 console.log("\n🧹 Phase 7: Cleanup");
 
 // Search for all remaining __MCPTEST__ items
-const remaining = await runOmniJSJson(database.buildSearchScript("__MCPTEST__", 100));
+const remaining = await runOmniJSJson(database.buildSearchScript({ query: "__MCPTEST__", limit: 100, all: true }));
 console.log(`  Found ${remaining.length} __MCPTEST__ items to clean up`);
 
 // Delete standalone tasks first (inbox task, task2, parent, task1)
@@ -851,7 +851,7 @@ for (const tid of tagsToDelete) {
 
 // Final verification
 await test("cleanup: verify no __MCPTEST__ items remain", async () => {
-  const finalSearch = await runOmniJSJson(database.buildSearchScript("__MCPTEST__", 100));
+  const finalSearch = await runOmniJSJson(database.buildSearchScript({ query: "__MCPTEST__", limit: 100, all: true }));
   if (finalSearch.length > 0) {
     console.log(`    ⚠️  Remaining items: ${JSON.stringify(finalSearch.map(r => `${r.type}:${r.name}`))}`);
     // Try to clean up any stragglers
@@ -864,7 +864,7 @@ await test("cleanup: verify no __MCPTEST__ items remain", async () => {
       } catch (e) { /* ignore */ }
     }
     // Check again
-    const finalSearch2 = await runOmniJSJson(database.buildSearchScript("__MCPTEST__", 100));
+    const finalSearch2 = await runOmniJSJson(database.buildSearchScript({ query: "__MCPTEST__", limit: 100, all: true }));
     assert(finalSearch2.length === 0, `Still ${finalSearch2.length} items remaining: ${JSON.stringify(finalSearch2.map(r => `${r.type}:${r.name}`))}`);
   }
 });

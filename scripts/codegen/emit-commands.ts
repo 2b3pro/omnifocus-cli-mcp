@@ -225,7 +225,8 @@ export function register${capitalize(group)}Commands(program: Command, client: O
         delete (singleArgs as any)["ids"];
         results.push(await (client as any).${getMethodNameForCommand(cmd)}(singleArgs));
       }
-      const result = results.length === 1 ? results[0] : { success: true, message: \`Processed \${results.length} items\` };
+      const notices = results.map((r: any) => r?.notice).filter(Boolean);
+      const result = results.length === 1 ? results[0] : { success: true, message: \`Processed \${results.length} items\`, notice: notices.length ? notices.join("\\n") : undefined };
       ` : `
       const result = await (client as any).${getMethodNameForCommand(cmd)}(clientArgs);
       `)}

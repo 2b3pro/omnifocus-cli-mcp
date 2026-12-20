@@ -49,6 +49,13 @@ export interface TaskJSON {
   } | null;
 }
 
+export interface DropTaskJSON extends TaskJSON {
+  /** True when a repeating task moved to its next occurrence and is still open. */
+  rolledToNext: boolean;
+  /** Says so in words; only present when rolledToNext is true. */
+  notice?: string;
+}
+
 export interface TaskWithChildrenJSON extends TaskJSON {
   children: TaskWithChildrenJSON[];
 }
@@ -374,7 +381,7 @@ export interface UpdateTagArgs {
 export interface SearchArgs {
   query?: string;
   limit?: number;
-  /** Include completed tasks (default: excluded). */
+  /** Include completed and dropped tasks (default: excluded). */
   all?: boolean;
   /** Only tasks in this project (name or ID). */
   project?: string;

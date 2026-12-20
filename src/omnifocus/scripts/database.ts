@@ -43,6 +43,7 @@ export function buildSearchScript(queryOrArgs: string | SearchArgs, limit = 50):
   const argsJson = JSON.stringify(args);
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
+  ${serializeTaskFn}
   var query = (args.query || "").toLowerCase();
   var limit = args.limit || 50;
   // Task-specific filters; when any is set, only tasks are returned.
@@ -58,7 +59,7 @@ export function buildSearchScript(queryOrArgs: string | SearchArgs, limit = 50):
   for (var i = 0; i < tasks.length && results.length < limit; i++) {
     var t = tasks[i];
     if (query && t.name.toLowerCase().indexOf(query) === -1 && (t.note || "").toLowerCase().indexOf(query) === -1) continue;
-    if (!args.all && t.taskStatus === Task.Status.Completed) continue;
+    if (!args.all && (t.taskStatus === Task.Status.Completed || t.taskStatus === Task.Status.Dropped)) continue;
     if (args.flagged === true && !t.flagged) continue;
     if (args.available === true && t.taskStatus !== Task.Status.Available) continue;
     if (args.project) {
@@ -93,7 +94,7 @@ export function buildSearchScript(queryOrArgs: string | SearchArgs, limit = 50):
     }
     if (dueBefore && (!t.dueDate || t.dueDate > dueBefore)) continue;
     if (dueAfter && (!t.dueDate || t.dueDate < dueAfter)) continue;
-    results.push({ type: "task", id: t.id.primaryKey, name: t.name, note: (t.note || "").substring(0, 200) });
+    results.push({ type: "task", id: t.id.primaryKey, name: t.name, note: (t.note || "").substring(0, 200), status: _taskStatusMap[t.taskStatus] || "unknown" });
   }
 
   // Projects/folders/tags are only included for plain text search (no task filters).

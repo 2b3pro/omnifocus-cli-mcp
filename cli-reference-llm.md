@@ -99,6 +99,7 @@ FLAGS: --on
 
 ### `of drop`
 ARGS: ids...!
+FLAGS: --all-occurrences
 
 ### `of delete`
 ALIAS: `rm`

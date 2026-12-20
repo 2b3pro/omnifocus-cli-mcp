@@ -29,7 +29,7 @@ export function registerDatabaseTools(server: McpServer, client: OmniFocusClient
     {
       query: z.string().optional().describe("Search query string (matches name/note); optional when using filters"),
       limit: z.number().min(1).max(200).optional().describe("Maximum number of results (default 50)"),
-      all: z.boolean().optional().describe("Include completed tasks (default: excluded)"),
+      all: z.boolean().optional().describe("Include completed and dropped tasks (default: excluded)"),
       project: z.string().optional().describe("Only tasks in this project (name or ID)"),
       tag: z.string().optional().describe("Only tasks carrying this tag (name or ID)"),
       tagNames: z.array(z.string()).optional().describe("Only tasks carrying ALL these tags (intersection)"),

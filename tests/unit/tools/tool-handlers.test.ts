@@ -402,6 +402,12 @@ describe("Tool handler tests via MCP protocol", () => {
       const scriptArg = mockRunOmniJSJson.mock.calls[0][0];
       expect(scriptArg).toContain("drop(false)");
     });
+
+    it("should pass allOccurrences through to the script", async () => {
+      mockRunOmniJSJson.mockResolvedValue({ ...mockTask, dropped: true });
+      await client.callTool({ name: "drop_task", arguments: { id: "task-abc-123", allOccurrences: true } });
+      expect(mockRunOmniJSJson.mock.calls[0][0]).toContain('\\"allOccurrences\\":true');
+    });
   });
 
   describe("delete_task", () => {

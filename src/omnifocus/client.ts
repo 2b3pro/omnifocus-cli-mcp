@@ -32,6 +32,8 @@ import type {
   DatabaseSummaryJSON,
   DatabaseDumpJSON,
   TaskJSON,
+  TaskStatus,
+  DropTaskJSON,
   TaskWithChildrenJSON,
   ProjectJSON,
   FolderJSON,
@@ -123,15 +125,15 @@ export class OmniFocusClient {
     return result;
   }
 
-  async search(queryOrArgs: string | SearchArgs, limit = 50): Promise<Array<{ type: string; id: string; name: string; note?: string }>> {
+  async search(queryOrArgs: string | SearchArgs, limit = 50): Promise<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus }>> {
     const args: SearchArgs = typeof queryOrArgs === "string"
       ? { query: queryOrArgs, limit }
       : { limit, ...queryOrArgs };
     const cacheKey = `database:search:${JSON.stringify(args)}`;
-    const cached = this.cache.get<Array<{ type: string; id: string; name: string; note?: string }>>(cacheKey);
+    const cached = this.cache.get<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus }>>(cacheKey);
     if (cached) return cached;
 
-    const result = await runOmniJSJson<Array<{ type: string; id: string; name: string; note?: string }>>(buildSearchScript(args));
+    const result = await runOmniJSJson<Array<{ type: string; id: string; name: string; note?: string; status?: TaskStatus }>>(buildSearchScript(args));
     this.cache.set(cacheKey, result, config.cacheTTL.database);
     return result;
   }
@@ -223,9 +225,9 @@ export class OmniFocusClient {
     return result;
   }
 
-  async dropTask(idOrArgs: string | { id: string }): Promise<TaskJSON> {
-    const id = typeof idOrArgs === "string" ? idOrArgs : idOrArgs.id;
-    const result = await runOmniJSJson<TaskJSON>(buildDropTaskScript(id));
+  async dropTask(idOrArgs: string | { id: string; allOccurrences?: boolean }): Promise<DropTaskJSON> {
+    const { id, allOccurrences } = typeof idOrArgs === "string" ? { id: idOrArgs } : idOrArgs;
+    const result = await runOmniJSJson<DropTaskJSON>(buildDropTaskScript(id, allOccurrences));
     this.invalidateAfterMutation("tasks:", "projects:", "database:");
     return result;
   }

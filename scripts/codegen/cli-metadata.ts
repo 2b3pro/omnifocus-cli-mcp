@@ -127,14 +127,14 @@ export const CLI_METADATA: Partial<Record<keyof OmniFocusClient, MethodMeta>> = 
       {
         name: "search",
         aliases: ["s"],
-        description: "Search for tasks by name, note, or filters.",
+        description: "Search active tasks by name, note, or filters (pass --all to include completed and dropped).",
         category: "read",
         positional: [
           { name: "query", type: "string", required: false, description: "Search query" },
         ],
         flags: [
           { long: "limit", short: "l", type: "number", parser: "parseInt", default: 50, description: "Maximum results" },
-          { long: "all", short: "a", type: "boolean", description: "Include completed tasks" },
+          { long: "all", short: "a", type: "boolean", description: "Include completed and dropped tasks" },
           { long: "project", short: "p", type: "string", description: "Filter by project" },
           { long: "tag", short: "t", type: "string", description: "Filter by tag" },
           { long: "flagged", short: "f", type: "boolean", description: "Only flagged tasks" },
@@ -428,10 +428,13 @@ export const CLI_METADATA: Partial<Record<keyof OmniFocusClient, MethodMeta>> = 
     commands: [
       {
         name: "drop",
-        description: "Drop task(s).",
+        description: "Drop task(s). A repeating task moves to its next occurrence unless --all-occurrences is given.",
         category: "write",
         positional: [
           { name: "ids...", type: "id[]", required: true, description: "Task IDs" },
+        ],
+        flags: [
+          { long: "all-occurrences", type: "boolean", argKey: "allOccurrences", description: "Repeating tasks: drop every occurrence and end the series" },
         ],
         outputShape: "message",
       },

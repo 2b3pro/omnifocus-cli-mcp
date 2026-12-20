@@ -7,8 +7,11 @@ import { registerAddCommands } from "../../../src/cli/commands/add.js";
 import { registerProjectCommands } from "../../../src/cli/commands/project.js";
 import { registerFolderCommands } from "../../../src/cli/commands/folder.js";
 import { registerTagCommands } from "../../../src/cli/commands/tag.js";
+import { registerSearchCommands } from "../../../src/cli/commands/search.js";
+import { registerDropCommands } from "../../../src/cli/commands/drop.js";
+import { buildSearchScript } from "../../../src/omnifocus/scripts/database.js";
 import { buildListProjectsScript } from "../../../src/omnifocus/scripts/projects.js";
-import { buildListTasksScript } from "../../../src/omnifocus/scripts/tasks.js";
+import { buildDropTaskScript, buildListTasksScript } from "../../../src/omnifocus/scripts/tasks.js";
 import { TimeoutError } from "../../../src/utils/errors.js";
 import { mapErrorToExitCode, EXIT_CODES } from "../../../src/cli/exit-codes.js";
 
@@ -352,6 +355,135 @@ describe("CLI list/get/complete regression tests", () => {
     });
     it("still accepts a quoted multi-word name", async () => {
       await expect(parseReal(["add", "Buy milk"])).resolves.toBeDefined();
+    });
+  });
+
+  // Bug 2026-12-20: search skipped completed tasks but not dropped ones, and its
+  // JSON had only id and name, so a caller could not tell a dropped task from an open one.
+  describe("search status", () => {
+    const Task = {
+      Status: { Available: "A", Blocked: "B", Completed: "C", Dropped: "D", Next: "N", DueSoon: "S", Overdue: "O" },
+      RepetitionMethod: { Fixed: "F", StartAfterCompletion: "SC", DueAfterCompletion: "DC" },
+    };
+    const flattenedTasks = Object.entries(Task.Status).map(([name, taskStatus]) => ({
+      id: { primaryKey: name }, name: `foo ${name}`, note: "", taskStatus, flagged: false, tags: [], dueDate: null,
+    }));
+    const runScript = (args: any) => {
+      const fn = new Function("Task", "flattenedTasks", "flattenedProjects", "flattenedFolders", "flattenedTags", `return ${buildSearchScript(args)}`);
+      return JSON.parse(fn(Task, flattenedTasks, [], [], []));
+    };
+
+    it("leaves out completed and dropped tasks by default", () => {
+      expect(runScript({ query: "foo" }).map((t: any) => t.id)).toEqual(["Available", "Blocked", "Next", "DueSoon", "Overdue"]);
+    });
+
+    it("includes both with all, and reports every task's status in the serializer vocabulary", () => {
+      const statusById = Object.fromEntries(runScript({ query: "foo", all: true }).map((t: any) => [t.id, t.status]));
+      expect(statusById).toEqual({
+        Available: "available", Blocked: "blocked", Completed: "completed", Dropped: "dropped",
+        Next: "next", DueSoon: "dueSoon", Overdue: "overdue",
+      });
+    });
+
+    it("carries status through to `of --json search`", async () => {
+      const program = makeProgram();
+      const search = vi.fn().mockResolvedValue([{ type: "task", id: "t1", name: "foo", note: "", status: "overdue" }]);
+      registerSearchCommands(program, { search } as any);
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      await program.parseAsync(["node", "of", "--json", "search", "foo"]);
+      expect(JSON.parse(log.mock.calls[0][0]).tasks).toEqual([{ id: "t1", name: "foo", status: "overdue" }]);
+    });
+
+    it("marks dropped and completed tasks in human output", async () => {
+      const program = makeProgram();
+      const search = vi.fn().mockResolvedValue([
+        { type: "task", id: "t1", name: "open", status: "available" },
+        { type: "task", id: "t2", name: "gone", status: "dropped" },
+        { type: "task", id: "t3", name: "done", status: "completed" },
+      ]);
+      registerSearchCommands(program, { search } as any);
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      await program.parseAsync(["node", "of", "search", "foo", "--all"]);
+      expect(log.mock.calls.slice(0, 3).map(c => c[0])).toEqual(["◯ open (t1)", "❌ gone (t2)", "✅ done (t3)"]);
+    });
+  });
+
+  // Bug 2026-12-20: drop(false) on a repeating task drops a copy of the current
+  // occurrence and moves the original (same ID) to its next date, but `of drop`
+  // reported a plain drop and had no way to end the series.
+  describe("drop on a repeating task", () => {
+    const Task = {
+      Status: { Available: "A", Dropped: "D" },
+      RepetitionMethod: { Fixed: "F" },
+      byIdentifier: (_id: string): any => null,
+    };
+    // Mimics what OmniFocus was measured to do. `remaining` is how many
+    // occurrences follow the current one.
+    const runScript = (task: { rule: boolean; remaining: number }, allOccurrences?: boolean) => {
+      const t: any = {
+        id: { primaryKey: "t1" }, name: "Water plants", note: "", tags: [], taskStatus: "A", dropDate: null,
+        dueDate: new Date("2027-01-09T00:00:00Z"),
+        repetitionRule: task.rule ? { ruleString: "FREQ=WEEKLY", method: "F" } : null,
+        drop(all: boolean) {
+          if (task.rule && !all && task.remaining > 0) { t.dueDate = new Date("2027-01-16T00:00:00Z"); return; }
+          t.taskStatus = "D";
+          t.dropDate = new Date("2026-12-20T00:00:00Z");
+        },
+      };
+      const byId = () => t;
+      return JSON.parse(new Function("Task", "byId", `return ${buildDropTaskScript("t1", allOccurrences)}`)(Task, byId));
+    };
+
+    it("says the task rolled to its next occurrence", () => {
+      const r = runScript({ rule: true, remaining: 5 });
+      expect(r).toMatchObject({ id: "t1", dropped: false, status: "available", rolledToNext: true });
+      expect(r.notice).toContain("Water plants (t1)");
+      expect(r.notice).toContain("still open");
+      expect(r.notice).toContain("--all-occurrences");
+    });
+
+    it.each([
+      ["a repeating task with allOccurrences", { rule: true, remaining: 5 }, true],
+      ["the last occurrence of a series", { rule: true, remaining: 0 }, undefined],
+      ["a task that does not repeat", { rule: false, remaining: 0 }, undefined],
+    ] as const)("reports a plain drop for %s", (_label, task, all) => {
+      const r = runScript(task, all);
+      expect(r).toMatchObject({ dropped: true, status: "dropped", rolledToNext: false });
+      expect(r.notice).toBeUndefined();
+    });
+
+    const runCli = async (argv: string[], ...results: any[]) => {
+      const program = makeProgram();
+      const dropTask = vi.fn();
+      for (const r of results) dropTask.mockResolvedValueOnce(r);
+      registerDropCommands(program, { dropTask } as any);
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      await program.parseAsync(["node", "of", ...argv]);
+      return { dropTask, lines: log.mock.calls.map(c => c[0]) };
+    };
+    const rolled = { id: "t1", name: "Water plants", status: "available", rolledToNext: true, notice: "t1 rolled" };
+    const plain = { id: "t2", name: "Old", status: "dropped", rolledToNext: false };
+
+    it("passes --all-occurrences to the client, and nothing by default", async () => {
+      expect((await runCli(["--json", "drop", "t2", "--all-occurrences"], plain)).dropTask).toHaveBeenCalledWith({ id: "t2", allOccurrences: true });
+      expect((await runCli(["--json", "drop", "t2"], plain)).dropTask).toHaveBeenCalledWith({ id: "t2" });
+    });
+
+    it("shows the notice for one ID in JSON and human output, keeping the task in `message`", async () => {
+      const json = JSON.parse((await runCli(["--json", "drop", "t1"], rolled)).lines[0]);
+      expect(json).toMatchObject({ id: "t1", notice: "t1 rolled", message: { id: "t1", rolledToNext: true } });
+      expect((await runCli(["drop", "t1"], rolled)).lines).toContain("t1 rolled");
+    });
+
+    it("shows the notice when several IDs are dropped", async () => {
+      const { lines } = await runCli(["--json", "drop", "t2", "t1"], plain, rolled);
+      expect(JSON.parse(lines[0])).toMatchObject({ message: "Processed 2 items", notice: "t1 rolled" });
+      expect((await runCli(["drop", "t2", "t1"], plain, rolled)).lines).toEqual(["Processed 2 items", "t1 rolled"]);
+    });
+
+    it("adds no notice when nothing rolled", async () => {
+      expect(JSON.parse((await runCli(["--json", "drop", "t2"], plain)).lines[0])).not.toHaveProperty("notice");
+      expect(JSON.parse((await runCli(["--json", "drop", "t2", "t2"], plain, plain)).lines[0])).not.toHaveProperty("notice");
     });
   });
 

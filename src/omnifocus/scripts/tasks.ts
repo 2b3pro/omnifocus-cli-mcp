@@ -320,16 +320,30 @@ export function buildUncompleteTaskScript(id: string): string {
 })()`;
 }
 
-export function buildDropTaskScript(id: string): string {
-  const argsJson = JSON.stringify({ id });
+/**
+ * On a repeating task, drop(false) drops a copy of the current occurrence (new
+ * ID, "<id>.0") and moves the original task, same ID, to its next date.
+ * drop(true) drops the original and ends the series. A rule alone does not mean
+ * the task rolled: the last occurrence of a limited series is dropped outright.
+ */
+export function buildDropTaskScript(id: string, allOccurrences = false): string {
+  const argsJson = JSON.stringify({ id, allOccurrences });
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
 
   var task = byId(Task, args.id);
   if (!task) throw new Error("Task not found: " + args.id);
-  task.drop(false);
-  return JSON.stringify(serializeTask(task));
+  if (args.allOccurrences) task.drop(true);
+  else task.drop(false);
+  var result = serializeTask(task);
+  result.rolledToNext = !args.allOccurrences && !!task.repetitionRule && !task.dropDate;
+  if (result.rolledToNext) {
+    result.notice = task.name + " (" + args.id + ") repeats: only this occurrence was dropped. The task is still open, moved to its next occurrence"
+      + (task.dueDate ? " (due " + task.dueDate.toLocaleDateString() + ")" : "")
+      + ". To end the series, drop all occurrences (--all-occurrences).";
+  }
+  return JSON.stringify(result);
 })()`;
 }
 

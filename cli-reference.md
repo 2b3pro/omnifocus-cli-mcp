@@ -65,7 +65,7 @@ List tasks for upcoming days.
 
 ### `of search`
 
-Search for tasks by name, note, or filters.
+Search active tasks by name, note, or filters (pass --all to include completed and dropped).
 
 **Aliases:** `s`
 
@@ -76,7 +76,7 @@ Search for tasks by name, note, or filters.
 **Options:**
 
 - `--limit`, `-l` (number): Maximum results
-- `--all`, `-a` (boolean): Include completed tasks
+- `--all`, `-a` (boolean): Include completed and dropped tasks
 - `--project`, `-p` (string): Filter by project
 - `--tag`, `-t` (string): Filter by tag
 - `--flagged`, `-f` (boolean): Only flagged tasks
@@ -347,11 +347,15 @@ Mark task(s) as complete.
 
 ### `of drop`
 
-Drop task(s).
+Drop task(s). A repeating task moves to its next occurrence unless --all-occurrences is given.
 
 **Arguments:**
 
 - `ids...` (id[]): Task IDs
+
+**Options:**
+
+- `--all-occurrences` (boolean): Repeating tasks: drop every occurrence and end the series
 
 ### `of delete`
 
