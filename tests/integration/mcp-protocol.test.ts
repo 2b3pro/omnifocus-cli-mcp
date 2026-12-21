@@ -26,7 +26,7 @@ describe("MCP Protocol Integration", () => {
     await cleanup();
   });
 
-  it("should list all 51 tools", async () => {
+  it("should list all 52 tools", async () => {
     const result = await client.listTools();
     const toolNames = result.tools.map((t) => t.name).sort();
 
@@ -77,6 +77,7 @@ describe("MCP Protocol Integration", () => {
       "save_database",
       "search",
       "set_task_tags",
+      "sync_database",
       "uncomplete_task",
       "update_folder",
       "update_project",

@@ -19,8 +19,9 @@ vi.mock("../../../src/omnifocus/executor.js", () => ({
   runJXAJson: vi.fn(),
 }));
 
-import { runOmniJSJson } from "../../../src/omnifocus/executor.js";
+import { runOmniJSJson, runJXAJson } from "../../../src/omnifocus/executor.js";
 const mockRunOmniJSJson = vi.mocked(runOmniJSJson);
+const mockRunJXAJson = vi.mocked(runJXAJson);
 
 describe("Tool handler tests via MCP protocol", () => {
   let client: Client;
@@ -94,6 +95,95 @@ describe("Tool handler tests via MCP protocol", () => {
       const parsed = parseResult(result);
       expect(parsed.saved).toBe(true);
     });
+  });
+
+  describe("sync_database", () => {
+    it("triggers an OmniFocus sync and reports it", async () => {
+      mockRunJXAJson.mockResolvedValue({ success: true, message: "Sync triggered" });
+      const result = await client.callTool({ name: "sync_database", arguments: {} });
+
+      const parsed = parseResult(result);
+      expect(parsed.success).toBe(true);
+      expect(mockRunJXAJson).toHaveBeenCalledTimes(1);
+      expect(mockRunJXAJson.mock.calls[0][0]).toContain("app.synchronize(");
+    });
+
+    it("reports a failed sync as an error", async () => {
+      mockRunJXAJson.mockRejectedValue(new ScriptError("sync refused"));
+      const result = await client.callTool({ name: "sync_database", arguments: {} });
+
+      expect(result.isError).toBe(true);
+      expect((result.content as Array<{ text: string }>)[0].text).toContain("sync refused");
+    });
+  });
+
+  describe("batch tools with the sync option", () => {
+    const batches = [
+      { name: "batch_create_tasks", arguments: { tasks: [{ name: "One" }] }, result: [mockTask] },
+      { name: "batch_complete_tasks", arguments: { taskIds: ["task-1"] }, result: [mockCompletedTask] },
+      { name: "batch_delete_tasks", arguments: { taskIds: ["task-1"] }, result: [{ deleted: true, id: "task-1" }] },
+    ];
+
+    for (const batch of batches) {
+      describe(batch.name, () => {
+        it("syncs once after the batch when sync is true", async () => {
+          mockRunOmniJSJson.mockResolvedValue(batch.result);
+          mockRunJXAJson.mockResolvedValue({ success: true, message: "Sync triggered" });
+          const result = await client.callTool({
+            name: batch.name,
+            arguments: { ...batch.arguments, sync: true },
+          });
+
+          expect(parseResult(result)).toEqual(batch.result);
+          expect(mockRunJXAJson).toHaveBeenCalledTimes(1);
+          expect(mockRunJXAJson.mock.calls[0][0]).toContain("app.synchronize(");
+          expect(mockRunOmniJSJson.mock.invocationCallOrder[0])
+            .toBeLessThan(mockRunJXAJson.mock.invocationCallOrder[0]);
+        });
+
+        it("keeps the sync option out of the batch script", async () => {
+          mockRunOmniJSJson.mockResolvedValue(batch.result);
+          mockRunJXAJson.mockResolvedValue({ success: true, message: "Sync triggered" });
+          await client.callTool({ name: batch.name, arguments: { ...batch.arguments, sync: true } });
+
+          expect(mockRunOmniJSJson.mock.calls[0][0]).not.toContain("sync");
+        });
+
+        it("does not sync unless asked", async () => {
+          mockRunOmniJSJson.mockResolvedValue(batch.result);
+          await client.callTool({ name: batch.name, arguments: batch.arguments });
+          await client.callTool({ name: batch.name, arguments: { ...batch.arguments, sync: false } });
+
+          expect(mockRunJXAJson).not.toHaveBeenCalled();
+        });
+
+        it("does not sync when the batch fails", async () => {
+          mockRunOmniJSJson.mockRejectedValue(new ScriptError("batch blew up"));
+          const result = await client.callTool({
+            name: batch.name,
+            arguments: { ...batch.arguments, sync: true },
+          });
+
+          expect(result.isError).toBe(true);
+          expect(mockRunJXAJson).not.toHaveBeenCalled();
+        });
+
+        it("still returns the batch results when only the sync fails", async () => {
+          mockRunOmniJSJson.mockResolvedValue(batch.result);
+          mockRunJXAJson.mockRejectedValue(new ScriptError("sync refused"));
+          const result = await client.callTool({
+            name: batch.name,
+            arguments: { ...batch.arguments, sync: true },
+          });
+
+          const content = result.content as Array<{ type: string; text: string }>;
+          expect(result.isError).toBeFalsy();
+          expect(JSON.parse(content[0].text)).toEqual(batch.result);
+          expect(content[1].text).toContain("sync refused");
+          expect(content[1].text).toMatch(/batch (itself )?succeeded/i);
+        });
+      });
+    }
   });
 
   describe("dump_database", () => {

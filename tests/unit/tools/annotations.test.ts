@@ -37,6 +37,11 @@ describe("tool annotations", () => {
     }
   });
 
+  it("lists sync_database as a non-destructive write", () => {
+    const sync = tools.find((t) => t.name === "sync_database");
+    expect(sync?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+  });
+
   it("marks exactly the read tools as read-only", () => {
     const readOnly = tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name);
     expect(readOnly.sort()).toEqual([...READ_ONLY_TOOLS].sort());

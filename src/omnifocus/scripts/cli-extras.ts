@@ -38,13 +38,16 @@ export function buildActivateProjectScript(idOrName: string): string {
  *
  * Must be executed via runJXA: the OmniJS sandbox exposes no sync method
  * (`Database.sync` is undefined) and there is no /sync URL scheme, so this goes
- * through the application-level Apple Events command. Sync runs asynchronously;
- * the script returns as soon as it has been triggered.
+ * through the application-level Apple Events command. The command must be
+ * addressed to the document: a bare `app.synchronize()` returns without error
+ * and without syncing (observed on OmniFocus 4: `syncing` stays false and
+ * `lastSyncDate` does not move). Sync runs asynchronously; the script returns
+ * as soon as it has been triggered.
  */
 export function buildSyncScript(): string {
   return `(() => {
     const app = Application("OmniFocus");
-    app.synchronize();
+    app.synchronize(app.defaultDocument);
     return JSON.stringify({ success: true, message: "Sync triggered" });
   })()`;
 }

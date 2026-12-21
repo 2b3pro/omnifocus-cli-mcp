@@ -46,8 +46,22 @@ describe("buildSyncScript", () => {
     // Regression: `Database.sync` does not exist in OmniJS — the old script
     // threw "Database.sync is not a function" on every invocation.
     expect(script).toContain('Application("OmniFocus")');
-    expect(script).toContain("app.synchronize()");
+    expect(script).toContain("app.synchronize(");
     expect(script).not.toContain("Database.sync");
+  });
+
+  it("addresses the sync to the default document, because a bare synchronize() does nothing", () => {
+    const calls: unknown[][] = [];
+    const defaultDocument = { name: "the document" };
+    const Application = (name: string) => {
+      expect(name).toBe("OmniFocus");
+      return { defaultDocument, synchronize: (...args: unknown[]) => { calls.push(args); } };
+    };
+
+    const result = new Function("Application", `return ${buildSyncScript()}`)(Application);
+
+    expect(calls).toEqual([[defaultDocument]]);
+    expect(JSON.parse(result)).toEqual({ success: true, message: "Sync triggered" });
   });
 
   it("should produce syntactically valid JavaScript", () => {

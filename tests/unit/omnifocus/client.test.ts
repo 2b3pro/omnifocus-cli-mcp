@@ -565,7 +565,7 @@ describe("OmniFocusClient", () => {
       await client.sync();
       expect(mockRunJXAJson).toHaveBeenCalledTimes(1);
       expect(mockRunOmniJSJson).not.toHaveBeenCalled();
-      expect(mockRunJXAJson.mock.calls[0][0]).toContain("app.synchronize()");
+      expect(mockRunJXAJson.mock.calls[0][0]).toContain("app.synchronize(");
     });
 
     it("should invalidate caches so post-sync reads see remote changes", async () => {

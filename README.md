@@ -5,7 +5,7 @@
 
 > ✔️ Turn prompts into projects.
 
-Feature-complete [Model Context Protocol](https://modelcontextprotocol.io/) server and powerful CLI for [OmniFocus](https://www.omnigroup.com/omnifocus). Full read/write access to tasks, projects, folders, tags, and perspectives — 51 tools, 7 resources, and 4 prompts.
+Feature-complete [Model Context Protocol](https://modelcontextprotocol.io/) server and powerful CLI for [OmniFocus](https://www.omnigroup.com/omnifocus). Full read/write access to tasks, projects, folders, tags, and perspectives — 52 tools, 7 resources, and 4 prompts.
 
 Uses [Omni Automation](https://omni-automation.com/) (OmniJS) under the hood, executing scripts via JXA and `osascript`. This is why macOS is required.
 
@@ -218,6 +218,8 @@ This fork expands the original MCP server into a comprehensive toolkit for OmniF
 - **Expanded Client API:** New support for full database sync, Forecast views, and the macOS Quick Entry panel.
 - **Dropped Folders Respected:** A project inside a dropped folder is treated as dropped, as OmniFocus itself does: it leaves active and on-hold lists, the review queue, search and summary counts. Each project reports its own `status` plus `effectiveStatus` and `effectivelyDropped`. (After upstream PR #1 by agentheath.)
 - **MCP Tool Annotations:** Every tool declares `readOnlyHint`, `destructiveHint` and `openWorldHint`, so a client can approve reads freely and warn before permanent deletes. (After upstream PR #3 by ahawkins318.)
+- **Sync from MCP:** A `sync_database` tool, and a `sync` option on the three batch tools, so an AI client can push its changes to your other devices when it finishes. If the batch succeeds and only the sync fails, the batch results are still returned with a note. (After upstream.)
+- **Sync That Syncs:** `of sync` and `sync_database` now address the sync command to the document. The bare application command returned success without syncing on OmniFocus 4.10.
 - **Unified `query_omnifocus` Tool:** A single MCP read tool for tasks or projects with composable filters, plus `summary` (counts only) and `fields` (projection) modes to keep AI context small.
 - **Rich MCP Resources:** Read `inbox`, `today`, `flagged`, plus `project/{idOrName}` and `perspective/{name}` templates directly — no tool call required — and server-level usage instructions for AI clients.
 - **Multi-Flag Editing & Filtered Search:** `of modify` applies any combination of fields in one call (tags replace/add/remove, relative/clear dates, project move); `of search` supports project/tag/flagged/available/due filters.
@@ -243,7 +245,7 @@ This fork expands the original MCP server into a comprehensive toolkit for OmniF
 
 While both the CLI (`of`) and the MCP server share the same core `OmniFocusClient` and TypeScript foundation, they are optimized for different workflows:
 
-- **CLI (`of`):** A power-user layer for macOS. It currently offers a larger surface area than the MCP server, including specialized features like natural date parsing (`+3d`, `next week`), indented outline batching, variadic target selection, and direct access to macOS-only features like the Quick Entry panel (`of qe`) and full database sync (`of sync`).
+- **CLI (`of`):** A power-user layer for macOS. It currently offers a larger surface area than the MCP server, including specialized features like natural date parsing (`+3d`, `next week`), indented outline batching, variadic target selection, and direct access to macOS-only features like the Quick Entry panel (`of qe`). Database sync is available in both (`of sync` and the `sync_database` tool).
 - **MCP Server:** Designed for general-purpose AI reasoning. It exposes a standardized set of tools for AI models (like Claude or Gemini) to interact with your database using structured JSON. It prioritizes cross-platform AI compatibility and stable tool definitions.
 
 The CLI is currently the authoritative layer for advanced macOS scripting and terminal-based task management.
@@ -274,9 +276,9 @@ The CLI is currently the authoritative layer for advanced macOS scripting and te
 | `get_today_completed_tasks` | Get tasks completed today |
 | `get_task_count` | Count tasks matching filters (incl. `tagNames`/`tagNamesAny`) — use instead of `list_tasks` when you only need a number, not the full task data |
 | `convert_task_to_project` | Convert a task into a project, preserving subtasks |
-| `batch_create_tasks` | Create multiple tasks at once with subtask hierarchies |
-| `batch_complete_tasks` | Complete multiple tasks at once |
-| `batch_delete_tasks` | Delete multiple tasks at once |
+| `batch_create_tasks` | Create multiple tasks at once with subtask hierarchies. Pass `sync: true` to sync afterwards |
+| `batch_complete_tasks` | Complete multiple tasks at once. Pass `sync: true` to sync afterwards |
+| `batch_delete_tasks` | Delete multiple tasks at once. Pass `sync: true` to sync afterwards |
 
 ### Projects (11)
 
@@ -330,6 +332,7 @@ The CLI is currently the authoritative layer for advanced macOS scripting and te
 | `search` | Search across all items (tasks, projects, folders, tags) by name or note. Add task filters — `project`, `tag`, `tagNames`/`tagNamesAny`, `flagged`, `available`, due range — to restrict to matching tasks (query optional when filtering). Completed and dropped tasks are left out unless `all` is set; each task carries its `status` |
 | `dump_database` | Dump the entire database in a single call |
 | `save_database` | Explicitly save the database to disk |
+| `sync_database` | Trigger a sync: push local changes to the sync server and pull changes from other devices. Call once at the end of a session that changed data |
 
 ## Resources
 

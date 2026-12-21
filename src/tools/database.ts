@@ -94,4 +94,22 @@ export function registerDatabaseTools(server: McpServer, client: OmniFocusClient
       }
     },
   );
+
+  server.tool(
+    "sync_database",
+    "Trigger an OmniFocus sync: push local changes to the sync server and pull changes from other devices. Call it once at the end of a session that changed data, not after every change. Returns as soon as the sync has started; the sync itself finishes in the background.",
+    {},
+    WRITE,
+    async () => {
+      try {
+        const result = await client.sync();
+        return {
+          content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (error) {
+        const { message } = formatMcpError(error);
+        return { content: [{ type: "text" as const, text: message }], isError: true };
+      }
+    },
+  );
 }
